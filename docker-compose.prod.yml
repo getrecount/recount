@@ -1,0 +1,186 @@
+# Recount, self-hosted without AWS. See docs/self-hosting.md.
+#
+#   cp .env.example .env    # then fill it in
+#   docker compose -f docker-compose.prod.yml up -d --build
+
+name: recount-selfhost
+
+# Shared by the API and the worker.
+x-recount-env: &recount-env
+  NODE_ENV: production
+  DATABASE_URL: postgresql://recount:${POSTGRES_PASSWORD:?}@postgres:5432/recount?sslmode=disable
+  DASHBOARD_URL: ${DASHBOARD_URL:-http://localhost:8081}
+  API_URL: ${API_URL:-http://localhost:8080}
+  PORTAL_ROOT_DOMAIN: ${PORTAL_ROOT_DOMAIN:?}
+  RESERVED_TEAM_SLUGS: ${RESERVED_TEAM_SLUGS:-}
+  LOOKUP_SIGNING_PRIVATE_KEY: ${LOOKUP_SIGNING_PRIVATE_KEY:?}
+  S3_ENDPOINT: http://seaweedfs:8333
+  S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:-http://localhost:8333}
+  S3_FORCE_PATH_STYLE: 'true'
+  S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?}
+  S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?}
+  ASSETS_BUCKET: ${ASSETS_BUCKET:-recount-assets}
+  CDN_BASE_URL: ${S3_PUBLIC_ENDPOINT:-http://localhost:8333}/${ASSETS_BUCKET:-recount-assets}
+  QUEUE: postgres
+  SCHEDULER: worker
+  MAILER: smtp
+  SMTP_URL: ${SMTP_URL:-smtp://mailpit:1025}
+  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:?}
+  REDIS_URL: ${REDIS_URL:-}
+  SENTRY_DSN: ${SENTRY_DSN:-}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  MAX_INGEST_BYTES: ${MAX_INGEST_BYTES:-}
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: recount
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: recount
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'recount', '-d', 'recount']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Only Recount's key can use it, except portal logos (branding/), which are
+  # public.
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.58
+    restart: unless-stopped
+    environment:
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?}
+    entrypoint: ['/bin/sh', '-c']
+    command:
+      - |
+        cat > /tmp/s3.json <<EOF
+        {"identities": [{
+          "name": "recount",
+          "credentials": [{"accessKey": "$$S3_ACCESS_KEY_ID", "secretKey": "$$S3_SECRET_ACCESS_KEY"}],
+          "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+        }]}
+        EOF
+        exec weed server -dir=/data -s3 -s3.port=8333 -s3.config=/tmp/s3.json
+    ports:
+      - '${S3_PORT:-8333}:8333'
+    volumes:
+      - seaweedfs:/data
+
+  # Makes the bucket and makes branding/ public. Runs once.
+  s3-init:
+    image: amazon/aws-cli:2.44.5
+    depends_on:
+      - seaweedfs
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?}
+      AWS_DEFAULT_REGION: us-east-1
+      BUCKET: ${ASSETS_BUCKET:-recount-assets}
+    entrypoint: ['/bin/sh', '-c']
+    command:
+      - |
+        set -e
+        s3() { aws --endpoint-url http://seaweedfs:8333 "$$@"; }
+        until s3 s3api list-buckets >/dev/null 2>&1; do sleep 1; done
+        s3 s3api head-bucket --bucket "$$BUCKET" 2>/dev/null ||
+          s3 s3api create-bucket --bucket "$$BUCKET"
+        s3 s3api put-bucket-policy --bucket "$$BUCKET" --policy "{
+          \"Version\": \"2012-10-17\",
+          \"Statement\": [{
+            \"Sid\": \"PublicPortalLogos\",
+            \"Effect\": \"Allow\",
+            \"Principal\": \"*\",
+            \"Action\": \"s3:GetObject\",
+            \"Resource\": \"arn:aws:s3:::$$BUCKET/branding/*\"
+          }]
+        }"
+    restart: on-failure
+
+  # Catches every email (http://localhost:8025). For real email, set SMTP_URL
+  # and drop mailpit from COMPOSE_PROFILES.
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    restart: unless-stopped
+    profiles: [mailpit]
+    ports:
+      - '${MAILPIT_PORT:-8025}:8025'
+
+  # Migrates the database, then exits.
+  migrate:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    image: recount-api
+    environment:
+      DATABASE_URL: postgresql://recount:${POSTGRES_PASSWORD:?}@postgres:5432/recount?sslmode=disable
+    working_dir: /app/db
+    command: ['pnpm', 'migrate']
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: on-failure
+
+  api:
+    image: recount-api
+    restart: unless-stopped
+    environment: *recount-env
+    ports:
+      - '${API_PORT:-8080}:8080'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      s3-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -fs http://localhost:8080/health || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    stop_grace_period: 60s
+
+  # Run more with --scale worker=N.
+  worker:
+    image: recount-api
+    restart: unless-stopped
+    # node itself, not pnpm, as in the image's own command.
+    command:
+      [
+        'node',
+        '--import',
+        'tsx',
+        '--import',
+        './src/instrument.ts',
+        'src/worker.ts'
+      ]
+    environment:
+      <<: *recount-env
+      # Each listener and running job holds a connection.
+      DATABASE_POOL_SIZE: 20
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      s3-init:
+        condition: service_completed_successfully
+    stop_grace_period: 2m
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: dashboard/Dockerfile
+      args:
+        VITE_API_URL: ${API_URL:-http://localhost:8080}
+        VITE_CDN_BASE_URL: ${S3_PUBLIC_ENDPOINT:-http://localhost:8333}/${ASSETS_BUCKET:-recount-assets}
+        VITE_PORTAL_ROOT_DOMAIN: ${PORTAL_ROOT_DOMAIN:?}
+    restart: unless-stopped
+    ports:
+      - '${DASHBOARD_PORT:-8081}:80'
+
+volumes:
+  postgres:
+  seaweedfs:

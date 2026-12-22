@@ -1,0 +1,35 @@
+{
+  "name": "recount",
+  "version": "1.0.0",
+  "license": "FSL-1.1-ALv2",
+  "author": {
+    "name": "Refactor Labs Pty Ltd"
+  },
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.13.1",
+  "scripts": {
+    "dev": "pnpm --parallel --filter api --filter dashboard dev",
+    "dev:api": "pnpm --filter api dev",
+    "dev:dashboard": "pnpm --filter dashboard dev",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm --filter calc --filter platform --filter db --filter reports --filter api exec tsc --noEmit -p . && pnpm --filter dashboard exec tsc -b",
+    "test": "pnpm --filter calc --filter platform --filter db --filter reports --filter api test && pnpm --filter dashboard test:run"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.8",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.15.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.14.0",
+    "prettier": "3.10.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.73.0"
+  },
+  "dependencies": {
+    "zod": "^4.3.6"
+  }
+}

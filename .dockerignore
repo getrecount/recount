@@ -1,0 +1,15 @@
+# The API image only needs api/, db/, platform/, reports/, calc/ and the
+# workspace manifests (api/Dockerfile does COPY . .). Keeps CI's restored
+# .pnpm-store and the other apps out of the build context and the image. The
+# dashboard's image has its own (dashboard/Dockerfile.dockerignore).
+**/node_modules
+.pnpm-store
+.git
+dashboard
+docs
+**/.env
+**/.env.*
+**/*.tsbuildinfo
+**/.DS_Store
+**/email-previews
+**/report-previews

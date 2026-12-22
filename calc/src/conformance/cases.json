@@ -1,0 +1,462 @@
+[
+  {
+    "name": "charges breakdown: per-day tiers, all checks pass",
+    "calculation": {
+      "version": 1,
+      "key": "estimate",
+      "title": "Estimated annual cost at the 'medium' usage benchmark",
+      "currency": "AUD",
+      "tolerance": 0.01,
+      "inputs": [
+        {
+          "key": "days",
+          "label": "Days",
+          "value": 365.25,
+          "unit": "days"
+        },
+        {
+          "key": "daily_usage",
+          "label": "Daily usage",
+          "value": 50.6,
+          "unit": "MJ/day"
+        }
+      ],
+      "lines": [
+        {
+          "key": "supply",
+          "label": "Supply",
+          "quantity": "days",
+          "rate": 0.670883,
+          "value": 245.04,
+          "tags": ["gst"]
+        },
+        {
+          "key": "t1_mj",
+          "label": "Tier 1 MJ",
+          "kind": "working",
+          "unit": "MJ",
+          "formula": "clamp(daily_usage, 0, 20.71) * days"
+        },
+        {
+          "key": "t1",
+          "label": "Usage tier 1",
+          "quantity": "t1_mj",
+          "rate": 0.03157025,
+          "value": 238.81,
+          "tags": ["gst"]
+        },
+        {
+          "key": "t2_mj",
+          "label": "Tier 2 MJ",
+          "kind": "working",
+          "unit": "MJ",
+          "formula": "clamp(daily_usage - 20.71, 0, 20.39) * days"
+        },
+        {
+          "key": "t2",
+          "label": "Usage tier 2",
+          "quantity": "t2_mj",
+          "rate": 0.0290394,
+          "value": 216.27,
+          "tags": ["gst"]
+        },
+        {
+          "key": "t3_mj",
+          "label": "Tier 3 MJ",
+          "kind": "working",
+          "unit": "MJ",
+          "formula": "clamp(daily_usage - 41.1, 0, 49.31) * days"
+        },
+        {
+          "key": "t3",
+          "label": "Usage tier 3",
+          "quantity": "t3_mj",
+          "rate": 0.0278308,
+          "value": 96.57,
+          "tags": ["gst"]
+        },
+        {
+          "key": "total",
+          "label": "Estimated cost (incl. GST)",
+          "kind": "total",
+          "formula": "round(sum_kind('charge'), 2)",
+          "value": 796.69
+        },
+        {
+          "key": "gst",
+          "label": "Includes GST",
+          "kind": "info",
+          "formula": "sum_tagged('gst') / 11"
+        }
+      ]
+    },
+    "expect": {
+      "lines": {
+        "supply": {
+          "status": "pass",
+          "formula": "days * 0.670883",
+          "evaluated": "245.04001575"
+        },
+        "t1_mj": {
+          "status": "computed",
+          "value": "7564.3275"
+        },
+        "t1": {
+          "status": "pass",
+          "evaluated": "238.807710256875"
+        },
+        "t2_mj": {
+          "status": "computed",
+          "value": "7447.4475"
+        },
+        "t2": {
+          "status": "pass",
+          "evaluated": "216.2694069315"
+        },
+        "t3_mj": {
+          "status": "computed",
+          "value": "3469.875"
+        },
+        "t3": {
+          "status": "pass",
+          "evaluated": "96.56939715"
+        },
+        "total": {
+          "status": "pass",
+          "formula": "round(sum(supply, t1, t2, t3), 2)",
+          "evaluated": "796.69"
+        },
+        "gst": {
+          "status": "computed",
+          "formula": "sum(supply, t1, t2, t3) / 11",
+          "value": "72.42636363636363636363636363636364"
+        }
+      },
+      "primary": "total",
+      "coverage": {
+        "pass": 5,
+        "computed": 4
+      },
+      "alerts": 0
+    }
+  },
+  {
+    "name": "a wrong line fails alone, and alerts only because the calculation opts in",
+    "calculation": {
+      "key": "estimate",
+      "title": "Estimate",
+      "currency": "AUD",
+      "alerts": "warn",
+      "inputs": [
+        {
+          "key": "days",
+          "value": 365.25
+        }
+      ],
+      "lines": [
+        {
+          "key": "supply",
+          "label": "Supply",
+          "quantity": "days",
+          "rate": 0.670883,
+          "value": 246.04
+        },
+        {
+          "key": "usage",
+          "label": "Usage",
+          "quantity": 1000,
+          "rate": 0.05,
+          "value": 50
+        },
+        {
+          "key": "total",
+          "kind": "total",
+          "formula": "round(sum_kind('charge'), 2)",
+          "value": 296.04
+        }
+      ]
+    },
+    "expect": {
+      "lines": {
+        "supply": {
+          "status": "fail",
+          "difference": "-0.99998425"
+        },
+        "usage": {
+          "status": "pass"
+        },
+        "total": {
+          "status": "pass"
+        }
+      },
+      "coverage": {
+        "fail": 1,
+        "pass": 2
+      },
+      "alerts": 1
+    }
+  },
+  {
+    "name": "not calculated: a plan with no rate for a charge",
+    "calculation": {
+      "key": "estimate",
+      "currency": "AUD",
+      "inputs": [
+        {
+          "key": "days",
+          "value": 365.25
+        },
+        {
+          "key": "cl_rate",
+          "value": null
+        }
+      ],
+      "lines": [
+        {
+          "key": "supply",
+          "quantity": "days",
+          "rate": 1,
+          "value": 365.25
+        },
+        {
+          "key": "cl_supply",
+          "label": "Controlled load supply",
+          "quantity": "days",
+          "rate": "cl_rate",
+          "value": null
+        },
+        {
+          "key": "total",
+          "kind": "total",
+          "formula": "round(sum_kind('charge'), 2)",
+          "value": null
+        }
+      ]
+    },
+    "expect": {
+      "lines": {
+        "supply": {
+          "status": "pass"
+        },
+        "cl_supply": {
+          "status": "not_calculated"
+        },
+        "total": {
+          "status": "not_calculated"
+        }
+      },
+      "alerts": 0
+    }
+  },
+  {
+    "name": "savings workings: steps, all derived, alerts opted in at error",
+    "calculation": {
+      "key": "savings",
+      "layout": "steps",
+      "currency": "AUD",
+      "alerts": "error",
+      "inputs": [
+        {
+          "key": "production",
+          "value": 6200,
+          "unit": "kWh/yr",
+          "source": "Supplier estimate"
+        },
+        {
+          "key": "self_use",
+          "value": 0.4,
+          "unit": "%"
+        },
+        {
+          "key": "consumption",
+          "value": 5500,
+          "unit": "kWh/yr"
+        },
+        {
+          "key": "supply",
+          "value": 1.1,
+          "unit": "AUD/day"
+        },
+        {
+          "key": "peak",
+          "value": 0.32,
+          "unit": "AUD/kWh"
+        },
+        {
+          "key": "feed_in",
+          "value": 0.05,
+          "unit": "AUD/kWh"
+        },
+        {
+          "key": "days_per_year",
+          "value": 365.25,
+          "unit": "days"
+        },
+        {
+          "key": "annual_cost",
+          "value": 2400,
+          "unit": "AUD"
+        }
+      ],
+      "lines": [
+        {
+          "key": "self_consumed",
+          "unit": "kWh/yr",
+          "formula": "production * self_use",
+          "value": 2480
+        },
+        {
+          "key": "exported",
+          "unit": "kWh/yr",
+          "formula": "production * (1 - self_use)",
+          "value": 3720
+        },
+        {
+          "key": "imported",
+          "unit": "kWh/yr",
+          "formula": "max(consumption - self_consumed, 0)",
+          "value": 3020
+        },
+        {
+          "key": "supply_charges",
+          "formula": "supply * days_per_year",
+          "value": 401.775,
+          "unit": "AUD"
+        },
+        {
+          "key": "usage_charges",
+          "formula": "imported * peak",
+          "value": 966.4,
+          "unit": "AUD"
+        },
+        {
+          "key": "feed_in_credit",
+          "formula": "exported * feed_in",
+          "value": 186,
+          "unit": "AUD"
+        },
+        {
+          "key": "estimated_cost",
+          "formula": "supply_charges + usage_charges - feed_in_credit",
+          "value": 1182.175,
+          "unit": "AUD"
+        },
+        {
+          "key": "new_bill",
+          "formula": "round(max(estimated_cost, 0), 2)",
+          "value": 1182.18,
+          "unit": "AUD"
+        },
+        {
+          "key": "bill_savings",
+          "formula": "round(annual_cost - new_bill, 2)",
+          "value": 1217.82,
+          "unit": "AUD"
+        }
+      ]
+    },
+    "expect": {
+      "lines": {
+        "self_consumed": {
+          "status": "pass",
+          "evaluated": "2480"
+        },
+        "imported": {
+          "status": "pass",
+          "evaluated": "3020"
+        },
+        "estimated_cost": {
+          "status": "pass",
+          "evaluated": "1182.175"
+        },
+        "new_bill": {
+          "status": "pass",
+          "evaluated": "1182.18"
+        },
+        "bill_savings": {
+          "status": "pass",
+          "evaluated": "1217.82"
+        }
+      },
+      "primary": "bill_savings",
+      "coverage": {
+        "pass": 9
+      },
+      "alerts": 0
+    }
+  },
+  {
+    "name": "a redacted input makes what uses it unverifiable",
+    "calculation": {
+      "key": "estimate",
+      "currency": "AUD",
+      "inputs": [
+        {
+          "key": "days",
+          "value": 365.25
+        },
+        {
+          "key": "rate",
+          "value": {
+            "__redacted": true
+          }
+        }
+      ],
+      "lines": [
+        {
+          "key": "supply",
+          "quantity": "days",
+          "rate": "rate",
+          "value": 245.04
+        },
+        {
+          "key": "total",
+          "kind": "total",
+          "formula": "supply",
+          "value": 245.04
+        }
+      ]
+    },
+    "expect": {
+      "lines": {
+        "supply": {
+          "status": "unverifiable"
+        },
+        "total": {
+          "status": "pass"
+        }
+      }
+    }
+  },
+  {
+    "name": "a broken formula is recorded on its line; the line below uses the stated value",
+    "calculation": {
+      "key": "estimate",
+      "currency": "AUD",
+      "lines": [
+        {
+          "key": "supply",
+          "formula": "365.25 * ",
+          "value": 245.04
+        },
+        {
+          "key": "total",
+          "kind": "total",
+          "formula": "supply",
+          "value": 245.04
+        }
+      ]
+    },
+    "expect": {
+      "lines": {
+        "supply": {
+          "status": "error"
+        },
+        "total": {
+          "status": "pass"
+        }
+      },
+      "alerts": 0
+    }
+  }
+]

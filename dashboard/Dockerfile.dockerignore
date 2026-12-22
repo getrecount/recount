@@ -1,0 +1,10 @@
+# The dashboard image's build context; the root .dockerignore is the API's.
+**/node_modules
+**/dist
+.pnpm-store
+.git
+docs
+**/.env
+**/.env.*
+**/*.tsbuildinfo
+**/.DS_Store

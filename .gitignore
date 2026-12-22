@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Builds
+dist/
+*.tsbuildinfo
+*.tgz
+
+# Environment
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Caches, coverage and logs
+.cache/
+.eslintcache
+coverage/
+*.log
+
+# Editors and OS
+.idea/
+.DS_Store
+
+# Written by the preview scripts
+report-previews/
+email-previews/

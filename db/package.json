@@ -1,0 +1,42 @@
+{
+  "name": "db",
+  "version": "1.0.0",
+  "license": "FSL-1.1-ALv2",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testFixtures": "./src/testFixtures.ts",
+    "./rollups": "./src/rollups.ts",
+    "./archive": "./src/archive.ts",
+    "./purge": "./src/purge.ts",
+    "./summarise": "./src/summarise.ts"
+  },
+  "scripts": {
+    "generate": "drizzle-kit generate",
+    "migrate": "drizzle-kit migrate",
+    "summarise": "dotenv -e .env -- tsx scripts/summarise.ts",
+    "studio": "dotenv -e .env -- drizzle-kit studio",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1180.0",
+    "@date-fns/tz": "^1.5.0",
+    "calc": "workspace:*",
+    "date-fns": "^4.4.0",
+    "drizzle-orm": "^0.45.1",
+    "platform": "workspace:*"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.8",
+    "@types/node": "^26.0.0",
+    "@types/pg": "^8.20.0",
+    "dotenv-cli": "^11.0.0",
+    "drizzle-kit": "^0.31.10",
+    "pg": "^8.20.0",
+    "tsx": "^4.19.2",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.12"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "name": "api",
+  "version": "1.0.0",
+  "license": "FSL-1.1-ALv2",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./plugin": "./src/plugins/types.ts",
+    "./plugin/testing": "./src/plugins/testing.ts"
+  },
+  "scripts": {
+    "dev": "dotenv -e .env -v TZ=UTC -- tsx --watch --import ./src/instrument.ts src/index.ts",
+    "dev:worker": "dotenv -e .env -v TZ=UTC -- tsx --watch src/worker.ts",
+    "seed": "dotenv -e .env -- tsx scripts/seed.ts",
+    "preview-emails": "tsx scripts/previewEmails.ts",
+    "start": "tsx --import ./src/instrument.ts src/index.ts",
+    "start:worker": "tsx --import ./src/instrument.ts src/worker.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aws-sdk/client-kms": "^3.1180.0",
+    "@aws-sdk/client-s3": "^3.1180.0",
+    "@aws-sdk/s3-request-presigner": "^3.1180.0",
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "@react-email/render": "^2.1.0",
+    "@sentry/node": "^10.55.0",
+    "calc": "workspace:*",
+    "chalk": "^5.6.2",
+    "cors": "^2.8.6",
+    "db": "workspace:*",
+    "drizzle-orm": "^0.45.1",
+    "express": "^5.2.1",
+    "helmet": "^8.2.0",
+    "multer": "^2.2.0",
+    "platform": "workspace:*",
+    "react": "^19.0.0",
+    "react-email": "^6.8.1",
+    "redis": "^6.0.1",
+    "reports": "workspace:*",
+    "sharp": "^0.35.3",
+    "winston": "^3.19.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.8",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.2.0",
+    "@types/node": "^26.0.0",
+    "@types/pg": "^8.20.0",
+    "@types/react": "^19.2.17",
+    "dotenv-cli": "^8.0.0",
+    "drizzle-kit": "^0.31.10",
+    "pg": "^8.20.0",
+    "tsx": "^4.19.4",
+    "typescript": "^6.0.3",
+    "vitest": "^3.2.4"
+  }
+}

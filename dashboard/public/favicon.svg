@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2.5 2.5 27 27" fill="none">
+  <style>
+    .ink { fill: #18181b; }
+    .accent { fill: #d97706; }
+    @media (prefers-color-scheme: dark) {
+      .ink { fill: #ffffff; }
+      .accent { fill: #f5b544; }
+    }
+  </style>
+  <path class="ink" d="M6.5 6H16.5A2.5 2.5 0 0 1 18.973 8.13L17.337 10.856A2.5 2.5 0 0 1 16.5 11H6.5A2.5 2.5 0 0 1 6.5 6ZM10.5 13.5H15.751L12.751 18.5H10.5A2.5 2.5 0 0 1 10.5 13.5ZM19.249 13.5H22.5A2.5 2.5 0 0 1 22.5 18.5H16.249L19.249 13.5Z"/>
+  <path class="accent" d="M14.749 21H25.5A2.5 2.5 0 0 1 25.5 26H14.5A2.5 2.5 0 0 1 12.418 24.885Z"/>
+</svg>

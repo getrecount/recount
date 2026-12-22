@@ -1,0 +1,2982 @@
+{
+  "monthly_health": {
+    "version": 1,
+    "period": {
+      "start": "2026-09-01",
+      "end": "2026-09-30",
+      "label": "September 2026"
+    },
+    "previousPeriod": {
+      "start": "2026-08-01",
+      "end": "2026-08-31",
+      "label": "August 2026"
+    },
+    "hasPrevious": true,
+    "attentionCount": 2,
+    "blocks": [
+      {
+        "id": "cover",
+        "type": "cover",
+        "title": "Monthly health report"
+      },
+      {
+        "id": "summary",
+        "type": "summary",
+        "text": "1,290 runs in September 2026, up 6.7% on the previous period. 0.9% of runs failed, down from 1.0%. 2 items need attention."
+      },
+      {
+        "id": "attention",
+        "type": "needs_attention",
+        "items": [
+          {
+            "kind": "threshold",
+            "severity": "warn",
+            "title": "Lead enrichment: Failure rate 2.2%, above the warning level of 1.0%",
+            "detail": "Previous period: 2.6%."
+          },
+          {
+            "kind": "threshold",
+            "severity": "warn",
+            "title": "Invoice processing: Failure rate 2.1%, above the warning level of 1.0%",
+            "detail": "Previous period: 2.2%."
+          }
+        ]
+      },
+      {
+        "id": "headline",
+        "type": "kpis",
+        "tiles": [
+          {
+            "aggregate": "count",
+            "label": "Runs",
+            "value": 1290,
+            "previous": 1209,
+            "change": 0.06699751861042183,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "error_rate",
+            "label": "Failure rate",
+            "value": 0.009302325581395349,
+            "previous": 0.009925558312655087,
+            "change": -0.06279069767441861,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "p95_duration",
+            "label": "Slowest 5% took over",
+            "value": 1377,
+            "previous": 1400,
+            "change": -0.016428571428571428,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "active_workflows",
+            "label": "Active workflows",
+            "value": 4,
+            "previous": 4,
+            "change": 0,
+            "status": "ok",
+            "compare": true
+          }
+        ]
+      },
+      {
+        "id": "daily",
+        "type": "chart",
+        "title": "Runs and failures by day",
+        "kind": "bar",
+        "result": {
+          "grouped": true,
+          "groupBy": {
+            "time": "day"
+          },
+          "columns": [
+            {
+              "aggregate": "count",
+              "label": "Runs"
+            },
+            {
+              "aggregate": "error_rate",
+              "label": "Failure rate"
+            }
+          ],
+          "rows": [
+            {
+              "key": "2026-09-01",
+              "label": "1 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0.046511627906976744,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-02",
+              "label": "2 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-03",
+              "label": "3 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-04",
+              "label": "4 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-05",
+              "label": "5 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0.023255813953488372,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-06",
+              "label": "6 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-07",
+              "label": "7 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-08",
+              "label": "8 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-09",
+              "label": "9 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0.023255813953488372,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-10",
+              "label": "10 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0.023255813953488372,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-11",
+              "label": "11 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-12",
+              "label": "12 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-13",
+              "label": "13 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0.023255813953488372,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-14",
+              "label": "14 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-15",
+              "label": "15 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-16",
+              "label": "16 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-17",
+              "label": "17 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0.023255813953488372,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-18",
+              "label": "18 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-19",
+              "label": "19 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0.023255813953488372,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-20",
+              "label": "20 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-21",
+              "label": "21 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0.023255813953488372,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-22",
+              "label": "22 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-23",
+              "label": "23 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-24",
+              "label": "24 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-25",
+              "label": "25 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0.023255813953488372,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-26",
+              "label": "26 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-27",
+              "label": "27 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-28",
+              "label": "28 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0.023255813953488372,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-29",
+              "label": "29 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0.023255813953488372,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-30",
+              "label": "30 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 43,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            }
+          ],
+          "more": null,
+          "hiddenBreaches": []
+        }
+      },
+      {
+        "id": "by-failure-rate",
+        "type": "table",
+        "title": "Workflows by failure rate",
+        "result": {
+          "grouped": true,
+          "groupBy": "name",
+          "columns": [
+            {
+              "aggregate": "count",
+              "label": "Runs"
+            },
+            {
+              "aggregate": "error_rate",
+              "label": "Failure rate"
+            },
+            {
+              "aggregate": "p95_duration",
+              "label": "Slowest 5% took over"
+            }
+          ],
+          "rows": [
+            {
+              "key": "Lead enrichment",
+              "label": "Lead enrichment",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 180,
+                  "previous": 155,
+                  "change": 0.16129032258064516,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0.022222222222222223,
+                  "previous": 0.025806451612903226,
+                  "change": -0.13888888888888887,
+                  "status": "warn"
+                },
+                {
+                  "aggregate": "p95_duration",
+                  "label": "Slowest 5% took over",
+                  "value": 1185,
+                  "previous": 1148,
+                  "change": 0.032229965156794424,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "Invoice processing",
+              "label": "Invoice processing",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 390,
+                  "previous": 372,
+                  "change": 0.04838709677419355,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0.020512820512820513,
+                  "previous": 0.021505376344086023,
+                  "change": -0.04615384615384623,
+                  "status": "warn"
+                },
+                {
+                  "aggregate": "p95_duration",
+                  "label": "Slowest 5% took over",
+                  "value": 644,
+                  "previous": 607,
+                  "change": 0.060955518945634266,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "Email triage",
+              "label": "Email triage",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 660,
+                  "previous": 620,
+                  "change": 0.06451612903225806,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0,
+                  "previous": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "p95_duration",
+                  "label": "Slowest 5% took over",
+                  "value": 1340,
+                  "previous": 1268,
+                  "change": 0.056782334384858045,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "Meeting notes",
+              "label": "Meeting notes",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 60,
+                  "previous": 62,
+                  "change": -0.03225806451612903,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0,
+                  "previous": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "p95_duration",
+                  "label": "Slowest 5% took over",
+                  "value": 1437,
+                  "previous": 1437,
+                  "change": 0,
+                  "status": "ok"
+                }
+              ]
+            }
+          ],
+          "more": null,
+          "hiddenBreaches": []
+        }
+      },
+      {
+        "id": "slowest",
+        "type": "table",
+        "title": "Slowest workflows",
+        "result": {
+          "grouped": true,
+          "groupBy": "name",
+          "columns": [
+            {
+              "aggregate": "p95_duration",
+              "label": "Slowest 5% took over"
+            },
+            {
+              "aggregate": "p50_duration",
+              "label": "Typical run"
+            },
+            {
+              "aggregate": "count",
+              "label": "Runs"
+            }
+          ],
+          "rows": [
+            {
+              "key": "Meeting notes",
+              "label": "Meeting notes",
+              "values": [
+                {
+                  "aggregate": "p95_duration",
+                  "label": "Slowest 5% took over",
+                  "value": 1437,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "p50_duration",
+                  "label": "Typical run",
+                  "value": 1418,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 60,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "Email triage",
+              "label": "Email triage",
+              "values": [
+                {
+                  "aggregate": "p95_duration",
+                  "label": "Slowest 5% took over",
+                  "value": 1340,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "p50_duration",
+                  "label": "Typical run",
+                  "value": 988,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 660,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "Lead enrichment",
+              "label": "Lead enrichment",
+              "values": [
+                {
+                  "aggregate": "p95_duration",
+                  "label": "Slowest 5% took over",
+                  "value": 1185,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "p50_duration",
+                  "label": "Typical run",
+                  "value": 1092,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 180,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "Invoice processing",
+              "label": "Invoice processing",
+              "values": [
+                {
+                  "aggregate": "p95_duration",
+                  "label": "Slowest 5% took over",
+                  "value": 644,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "p50_duration",
+                  "label": "Typical run",
+                  "value": 422,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 390,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            }
+          ],
+          "more": null,
+          "hiddenBreaches": []
+        }
+      },
+      {
+        "id": "changes",
+        "type": "changes",
+        "title": "What changed",
+        "items": []
+      }
+    ],
+    "labels": {
+      "workflow": {},
+      "reason": {}
+    }
+  },
+  "monthly_health_empty": {
+    "version": 1,
+    "period": {
+      "start": "2026-09-01",
+      "end": "2026-09-30",
+      "label": "September 2026"
+    },
+    "previousPeriod": {
+      "start": "2026-08-01",
+      "end": "2026-08-31",
+      "label": "August 2026"
+    },
+    "hasPrevious": true,
+    "attentionCount": 0,
+    "blocks": [
+      {
+        "id": "cover",
+        "type": "cover",
+        "title": "Monthly health report"
+      },
+      {
+        "id": "summary",
+        "type": "summary",
+        "text": "0 runs in September 2026. Nothing needs attention this period."
+      },
+      {
+        "id": "attention",
+        "type": "needs_attention",
+        "items": []
+      },
+      {
+        "id": "headline",
+        "type": "kpis",
+        "tiles": [
+          {
+            "aggregate": "count",
+            "label": "Runs",
+            "value": 0,
+            "previous": 0,
+            "change": null,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "error_rate",
+            "label": "Failure rate",
+            "value": null,
+            "previous": null,
+            "change": null,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "p95_duration",
+            "label": "Slowest 5% took over",
+            "value": null,
+            "previous": null,
+            "change": null,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "active_workflows",
+            "label": "Active workflows",
+            "value": 0,
+            "previous": 0,
+            "change": null,
+            "status": "ok",
+            "compare": true
+          }
+        ]
+      },
+      {
+        "id": "daily",
+        "type": "chart",
+        "title": "Runs and failures by day",
+        "kind": "bar",
+        "result": {
+          "grouped": true,
+          "groupBy": {
+            "time": "day"
+          },
+          "columns": [
+            {
+              "aggregate": "count",
+              "label": "Runs"
+            },
+            {
+              "aggregate": "error_rate",
+              "label": "Failure rate"
+            }
+          ],
+          "rows": [
+            {
+              "key": "2026-09-01",
+              "label": "1 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-02",
+              "label": "2 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-03",
+              "label": "3 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-04",
+              "label": "4 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-05",
+              "label": "5 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-06",
+              "label": "6 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-07",
+              "label": "7 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-08",
+              "label": "8 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-09",
+              "label": "9 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-10",
+              "label": "10 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-11",
+              "label": "11 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-12",
+              "label": "12 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-13",
+              "label": "13 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-14",
+              "label": "14 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-15",
+              "label": "15 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-16",
+              "label": "16 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-17",
+              "label": "17 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-18",
+              "label": "18 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-19",
+              "label": "19 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-20",
+              "label": "20 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-21",
+              "label": "21 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-22",
+              "label": "22 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-23",
+              "label": "23 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-24",
+              "label": "24 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-25",
+              "label": "25 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-26",
+              "label": "26 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-27",
+              "label": "27 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-28",
+              "label": "28 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-29",
+              "label": "29 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-30",
+              "label": "30 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": null,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            }
+          ],
+          "more": null,
+          "hiddenBreaches": []
+        }
+      },
+      {
+        "id": "by-failure-rate",
+        "type": "table",
+        "title": "Workflows by failure rate",
+        "result": {
+          "grouped": true,
+          "groupBy": "name",
+          "columns": [
+            {
+              "aggregate": "count",
+              "label": "Runs"
+            },
+            {
+              "aggregate": "error_rate",
+              "label": "Failure rate"
+            },
+            {
+              "aggregate": "p95_duration",
+              "label": "Slowest 5% took over"
+            }
+          ],
+          "rows": [],
+          "more": null,
+          "hiddenBreaches": []
+        }
+      },
+      {
+        "id": "slowest",
+        "type": "table",
+        "title": "Slowest workflows",
+        "result": {
+          "grouped": true,
+          "groupBy": "name",
+          "columns": [
+            {
+              "aggregate": "p95_duration",
+              "label": "Slowest 5% took over"
+            },
+            {
+              "aggregate": "p50_duration",
+              "label": "Typical run"
+            },
+            {
+              "aggregate": "count",
+              "label": "Runs"
+            }
+          ],
+          "rows": [],
+          "more": null,
+          "hiddenBreaches": []
+        }
+      },
+      {
+        "id": "changes",
+        "type": "changes",
+        "title": "What changed",
+        "items": []
+      }
+    ],
+    "labels": {
+      "workflow": {},
+      "reason": {}
+    }
+  },
+  "exceptions_log": {
+    "version": 1,
+    "period": {
+      "start": "2026-09-01",
+      "end": "2026-09-30",
+      "label": "September 2026"
+    },
+    "previousPeriod": {
+      "start": "2026-08-01",
+      "end": "2026-08-31",
+      "label": "August 2026"
+    },
+    "hasPrevious": true,
+    "attentionCount": 0,
+    "blocks": [
+      {
+        "id": "cover",
+        "type": "cover",
+        "title": "Exceptions log"
+      },
+      {
+        "id": "headline",
+        "type": "kpis",
+        "tiles": [
+          {
+            "aggregate": "error_count",
+            "label": "Runs that failed",
+            "value": 12,
+            "previous": 12,
+            "change": 0,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "warn_count",
+            "label": "Runs with warnings",
+            "value": 6,
+            "previous": 6,
+            "change": 0,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "distinct_error_reasons",
+            "label": "Kinds of error",
+            "value": 2,
+            "previous": 2,
+            "change": 0,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "new_error_reasons",
+            "label": "New errors this period",
+            "value": 0,
+            "change": null,
+            "status": "ok",
+            "compare": true
+          }
+        ]
+      },
+      {
+        "id": "failures",
+        "type": "exceptions",
+        "title": "Failures by cause",
+        "status": "error",
+        "runs": 12,
+        "causes": [
+          {
+            "reason": "Invoice processing error",
+            "runs": 8,
+            "workflows": ["Invoice processing"],
+            "firstSeen": "2026-09-01T00:00:00.000Z",
+            "lastSeen": "2026-09-29T00:00:00.000Z",
+            "examples": [
+              "a651f065-85c2-2eb7-5889-02b4119e9b27",
+              "2a95faeb-4be2-9de2-cb08-e4f4be49209b"
+            ],
+            "isNew": false
+          },
+          {
+            "reason": "Lead enrichment error",
+            "runs": 4,
+            "workflows": ["Lead enrichment"],
+            "firstSeen": "2026-09-01T02:00:00.000Z",
+            "lastSeen": "2026-09-28T02:00:00.000Z",
+            "examples": [
+              "2e132dd2-4b28-e572-6a06-e40dab412e82",
+              "90c25309-d7bb-191f-454e-8f59d1978ef1"
+            ],
+            "isNew": false
+          }
+        ],
+        "more": null,
+        "affected": [
+          {
+            "trace": "446548eb-7539-90a4-7551-eb388d9c1ae6",
+            "dateCreated": "2026-09-01T00:00:00.000Z",
+            "name": "Invoice processing",
+            "environment": "production",
+            "reasons": ["Invoice processing error"]
+          },
+          {
+            "trace": "eaf4b65b-148b-34b7-fc5a-55789869d826",
+            "dateCreated": "2026-09-01T02:00:00.000Z",
+            "name": "Lead enrichment",
+            "environment": "production",
+            "reasons": ["Lead enrichment error"]
+          },
+          {
+            "trace": "dec48be2-3ff8-7993-8603-c22d16db741a",
+            "dateCreated": "2026-09-05T00:00:00.000Z",
+            "name": "Invoice processing",
+            "environment": "production",
+            "reasons": ["Invoice processing error"]
+          },
+          {
+            "trace": "595d8676-d50b-e31a-b215-8f2eeef7121b",
+            "dateCreated": "2026-09-09T00:00:00.000Z",
+            "name": "Invoice processing",
+            "environment": "production",
+            "reasons": ["Invoice processing error"]
+          },
+          {
+            "trace": "ca52ad9a-bc79-466b-7f49-7692e2255ee0",
+            "dateCreated": "2026-09-10T02:00:00.000Z",
+            "name": "Lead enrichment",
+            "environment": "production",
+            "reasons": ["Lead enrichment error"]
+          },
+          {
+            "trace": "e2598cc3-6a5c-da43-ff52-13d93659bf0e",
+            "dateCreated": "2026-09-13T00:00:00.000Z",
+            "name": "Invoice processing",
+            "environment": "production",
+            "reasons": ["Invoice processing error"]
+          },
+          {
+            "trace": "ba53dc25-80e5-39e8-7590-3ab845f0c926",
+            "dateCreated": "2026-09-17T00:00:00.000Z",
+            "name": "Invoice processing",
+            "environment": "production",
+            "reasons": ["Invoice processing error"]
+          },
+          {
+            "trace": "90c25309-d7bb-191f-454e-8f59d1978ef1",
+            "dateCreated": "2026-09-19T02:00:00.000Z",
+            "name": "Lead enrichment",
+            "environment": "production",
+            "reasons": ["Lead enrichment error"]
+          },
+          {
+            "trace": "01160fdb-8f10-d734-45bc-1c2e50476cf7",
+            "dateCreated": "2026-09-21T00:00:00.000Z",
+            "name": "Invoice processing",
+            "environment": "production",
+            "reasons": ["Invoice processing error"]
+          },
+          {
+            "trace": "2a95faeb-4be2-9de2-cb08-e4f4be49209b",
+            "dateCreated": "2026-09-25T00:00:00.000Z",
+            "name": "Invoice processing",
+            "environment": "production",
+            "reasons": ["Invoice processing error"]
+          },
+          {
+            "trace": "2e132dd2-4b28-e572-6a06-e40dab412e82",
+            "dateCreated": "2026-09-28T02:00:00.000Z",
+            "name": "Lead enrichment",
+            "environment": "production",
+            "reasons": ["Lead enrichment error"]
+          },
+          {
+            "trace": "a651f065-85c2-2eb7-5889-02b4119e9b27",
+            "dateCreated": "2026-09-29T00:00:00.000Z",
+            "name": "Invoice processing",
+            "environment": "production",
+            "reasons": ["Invoice processing error"]
+          }
+        ]
+      },
+      {
+        "id": "warnings",
+        "type": "exceptions",
+        "title": "Warnings by cause",
+        "status": "warn",
+        "runs": 6,
+        "causes": [
+          {
+            "reason": "Low-confidence extraction",
+            "runs": 6,
+            "workflows": ["Invoice processing"],
+            "firstSeen": "2026-09-02T10:00:00.000Z",
+            "lastSeen": "2026-09-27T10:00:00.000Z",
+            "examples": [
+              "309ead26-2ef2-258c-4b42-eba758a212d0",
+              "4f3ea5b4-209c-7266-b867-a0e8622849bf"
+            ],
+            "isNew": false
+          }
+        ],
+        "more": null,
+        "affected": null
+      },
+      {
+        "id": "by-environment",
+        "type": "table",
+        "title": "Failures by environment",
+        "result": {
+          "grouped": true,
+          "groupBy": "environment",
+          "columns": [
+            {
+              "aggregate": "error_count",
+              "label": "Runs that failed"
+            },
+            {
+              "aggregate": "error_rate",
+              "label": "Failure rate"
+            }
+          ],
+          "rows": [
+            {
+              "key": "production",
+              "label": "production",
+              "values": [
+                {
+                  "aggregate": "error_count",
+                  "label": "Runs that failed",
+                  "value": 12,
+                  "previous": 12,
+                  "change": 0,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0.00975609756097561,
+                  "previous": 0.010462074978204011,
+                  "change": -0.067479674796748,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "staging",
+              "label": "staging",
+              "values": [
+                {
+                  "aggregate": "error_count",
+                  "label": "Runs that failed",
+                  "value": 0,
+                  "previous": 0,
+                  "change": null,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "error_rate",
+                  "label": "Failure rate",
+                  "value": 0,
+                  "previous": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            }
+          ],
+          "more": null,
+          "hiddenBreaches": []
+        }
+      },
+      {
+        "id": "retention-note",
+        "type": "text",
+        "markdown": "Run IDs link to full run details only while each run is retained. This report, including its list of affected runs, is kept separately, for as long as its retention setting allows."
+      }
+    ],
+    "labels": {
+      "workflow": {},
+      "reason": {}
+    }
+  },
+  "exceptions_log_empty": {
+    "version": 1,
+    "period": {
+      "start": "2026-09-01",
+      "end": "2026-09-30",
+      "label": "September 2026"
+    },
+    "previousPeriod": {
+      "start": "2026-08-01",
+      "end": "2026-08-31",
+      "label": "August 2026"
+    },
+    "hasPrevious": true,
+    "attentionCount": 0,
+    "blocks": [
+      {
+        "id": "cover",
+        "type": "cover",
+        "title": "Exceptions log"
+      },
+      {
+        "id": "headline",
+        "type": "kpis",
+        "tiles": [
+          {
+            "aggregate": "error_count",
+            "label": "Runs that failed",
+            "value": 0,
+            "previous": 0,
+            "change": null,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "warn_count",
+            "label": "Runs with warnings",
+            "value": 0,
+            "previous": 0,
+            "change": null,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "distinct_error_reasons",
+            "label": "Kinds of error",
+            "value": 0,
+            "previous": 0,
+            "change": null,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "new_error_reasons",
+            "label": "New errors this period",
+            "value": 0,
+            "change": null,
+            "status": "ok",
+            "compare": true
+          }
+        ]
+      },
+      {
+        "id": "failures",
+        "type": "exceptions",
+        "title": "Failures by cause",
+        "status": "error",
+        "runs": 0,
+        "causes": [],
+        "more": null,
+        "affected": []
+      },
+      {
+        "id": "warnings",
+        "type": "exceptions",
+        "title": "Warnings by cause",
+        "status": "warn",
+        "runs": 0,
+        "causes": [],
+        "more": null,
+        "affected": null
+      },
+      {
+        "id": "by-environment",
+        "type": "table",
+        "title": "Failures by environment",
+        "result": {
+          "grouped": true,
+          "groupBy": "environment",
+          "columns": [
+            {
+              "aggregate": "error_count",
+              "label": "Runs that failed"
+            },
+            {
+              "aggregate": "error_rate",
+              "label": "Failure rate"
+            }
+          ],
+          "rows": [],
+          "more": null,
+          "hiddenBreaches": []
+        }
+      },
+      {
+        "id": "retention-note",
+        "type": "text",
+        "markdown": "Run IDs link to full run details only while each run is retained. This report, including its list of affected runs, is kept separately, for as long as its retention setting allows."
+      }
+    ],
+    "labels": {
+      "workflow": {},
+      "reason": {}
+    }
+  },
+  "activity_record": {
+    "version": 1,
+    "period": {
+      "start": "2026-09-01",
+      "end": "2026-09-30",
+      "label": "September 2026"
+    },
+    "previousPeriod": {
+      "start": "2026-08-01",
+      "end": "2026-08-31",
+      "label": "August 2026"
+    },
+    "hasPrevious": true,
+    "attentionCount": 0,
+    "blocks": [
+      {
+        "id": "cover",
+        "type": "cover",
+        "title": "Activity log"
+      },
+      {
+        "id": "summary",
+        "type": "summary",
+        "text": "1,290 runs in September 2026, up 6.7% on the previous period."
+      },
+      {
+        "id": "headline",
+        "type": "kpis",
+        "tiles": [
+          {
+            "aggregate": "count",
+            "label": "Runs",
+            "value": 1290,
+            "previous": 1209,
+            "change": 0.06699751861042183,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "successful_count",
+            "label": "Successful runs",
+            "value": 1278,
+            "previous": 1197,
+            "change": 0.06766917293233082,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "active_workflows",
+            "label": "Active workflows",
+            "value": 4,
+            "previous": 4,
+            "change": 0,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "active_days",
+            "label": "Days with runs",
+            "value": 30,
+            "previous": 31,
+            "change": -0.03225806451612903,
+            "status": "ok",
+            "compare": true
+          }
+        ]
+      },
+      {
+        "id": "by-workflow",
+        "type": "table",
+        "title": "Activity by workflow",
+        "result": {
+          "grouped": true,
+          "groupBy": "name",
+          "columns": [
+            {
+              "aggregate": "count",
+              "label": "Runs"
+            },
+            {
+              "aggregate": "success_rate",
+              "label": "Success rate"
+            },
+            {
+              "aggregate": "last_seen",
+              "label": "Last run"
+            }
+          ],
+          "rows": [
+            {
+              "key": "Email triage",
+              "label": "Email triage",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 660,
+                  "previous": 620,
+                  "change": 0.06451612903225806,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "success_rate",
+                  "label": "Success rate",
+                  "value": 1,
+                  "previous": 1,
+                  "change": 0,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "last_seen",
+                  "label": "Last run",
+                  "value": "2026-09-30",
+                  "previous": "2026-08-31",
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "Invoice processing",
+              "label": "Invoice processing",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 390,
+                  "previous": 372,
+                  "change": 0.04838709677419355,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "success_rate",
+                  "label": "Success rate",
+                  "value": 0.9794871794871794,
+                  "previous": 0.978494623655914,
+                  "change": 0.0010143702451394173,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "last_seen",
+                  "label": "Last run",
+                  "value": "2026-09-30",
+                  "previous": "2026-08-31",
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "Lead enrichment",
+              "label": "Lead enrichment",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 180,
+                  "previous": 155,
+                  "change": 0.16129032258064516,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "success_rate",
+                  "label": "Success rate",
+                  "value": 0.9777777777777777,
+                  "previous": 0.9741935483870968,
+                  "change": 0.003679175864606249,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "last_seen",
+                  "label": "Last run",
+                  "value": "2026-09-30",
+                  "previous": "2026-08-31",
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "Meeting notes",
+              "label": "Meeting notes",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 60,
+                  "previous": 62,
+                  "change": -0.03225806451612903,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "success_rate",
+                  "label": "Success rate",
+                  "value": 1,
+                  "previous": 1,
+                  "change": 0,
+                  "status": "ok"
+                },
+                {
+                  "aggregate": "last_seen",
+                  "label": "Last run",
+                  "value": "2026-09-30",
+                  "previous": "2026-08-31",
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            }
+          ],
+          "more": null,
+          "hiddenBreaches": []
+        }
+      },
+      {
+        "id": "weekly",
+        "type": "chart",
+        "title": "Runs by week",
+        "kind": "bar",
+        "result": {
+          "grouped": true,
+          "groupBy": {
+            "time": "week"
+          },
+          "columns": [
+            {
+              "aggregate": "count",
+              "label": "Runs"
+            }
+          ],
+          "rows": [
+            {
+              "key": "2026-08-31",
+              "label": "Week of 31 August 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 258,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-07",
+              "label": "Week of 7 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 301,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-14",
+              "label": "Week of 14 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 301,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-21",
+              "label": "Week of 21 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 301,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-28",
+              "label": "Week of 28 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 129,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            }
+          ],
+          "more": null,
+          "hiddenBreaches": []
+        }
+      },
+      {
+        "id": "changes",
+        "type": "changes",
+        "title": "What changed",
+        "items": []
+      }
+    ],
+    "labels": {
+      "workflow": {},
+      "reason": {}
+    }
+  },
+  "activity_record_empty": {
+    "version": 1,
+    "period": {
+      "start": "2026-09-01",
+      "end": "2026-09-30",
+      "label": "September 2026"
+    },
+    "previousPeriod": {
+      "start": "2026-08-01",
+      "end": "2026-08-31",
+      "label": "August 2026"
+    },
+    "hasPrevious": true,
+    "attentionCount": 0,
+    "blocks": [
+      {
+        "id": "cover",
+        "type": "cover",
+        "title": "Activity log"
+      },
+      {
+        "id": "summary",
+        "type": "summary",
+        "text": "0 runs in September 2026."
+      },
+      {
+        "id": "headline",
+        "type": "kpis",
+        "tiles": [
+          {
+            "aggregate": "count",
+            "label": "Runs",
+            "value": 0,
+            "previous": 0,
+            "change": null,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "successful_count",
+            "label": "Successful runs",
+            "value": 0,
+            "previous": 0,
+            "change": null,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "active_workflows",
+            "label": "Active workflows",
+            "value": 0,
+            "previous": 0,
+            "change": null,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "active_days",
+            "label": "Days with runs",
+            "value": 0,
+            "previous": 0,
+            "change": null,
+            "status": "ok",
+            "compare": true
+          }
+        ]
+      },
+      {
+        "id": "by-workflow",
+        "type": "table",
+        "title": "Activity by workflow",
+        "result": {
+          "grouped": true,
+          "groupBy": "name",
+          "columns": [
+            {
+              "aggregate": "count",
+              "label": "Runs"
+            },
+            {
+              "aggregate": "success_rate",
+              "label": "Success rate"
+            },
+            {
+              "aggregate": "last_seen",
+              "label": "Last run"
+            }
+          ],
+          "rows": [],
+          "more": null,
+          "hiddenBreaches": []
+        }
+      },
+      {
+        "id": "weekly",
+        "type": "chart",
+        "title": "Runs by week",
+        "kind": "bar",
+        "result": {
+          "grouped": true,
+          "groupBy": {
+            "time": "week"
+          },
+          "columns": [
+            {
+              "aggregate": "count",
+              "label": "Runs"
+            }
+          ],
+          "rows": [
+            {
+              "key": "2026-08-31",
+              "label": "Week of 31 August 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-07",
+              "label": "Week of 7 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-14",
+              "label": "Week of 14 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-21",
+              "label": "Week of 21 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            },
+            {
+              "key": "2026-09-28",
+              "label": "Week of 28 September 2026",
+              "values": [
+                {
+                  "aggregate": "count",
+                  "label": "Runs",
+                  "value": 0,
+                  "change": null,
+                  "status": "ok"
+                }
+              ]
+            }
+          ],
+          "more": null,
+          "hiddenBreaches": []
+        }
+      },
+      {
+        "id": "changes",
+        "type": "changes",
+        "title": "What changed",
+        "items": []
+      }
+    ],
+    "labels": {
+      "workflow": {},
+      "reason": {}
+    }
+  },
+  "team_digest": {
+    "version": 1,
+    "period": {
+      "start": "2026-09-21",
+      "end": "2026-09-27",
+      "label": "21–27 September 2026"
+    },
+    "previousPeriod": {
+      "start": "2026-09-14",
+      "end": "2026-09-20",
+      "label": "14–20 September 2026"
+    },
+    "hasPrevious": true,
+    "attentionCount": 0,
+    "blocks": [
+      {
+        "id": "summary",
+        "type": "summary",
+        "text": "301 runs in 21–27 September 2026, up 10.3% on the previous period. 1.0% of runs failed, down from 1.1%. Nothing needs attention this period."
+      },
+      {
+        "id": "attention",
+        "type": "needs_attention",
+        "items": []
+      },
+      {
+        "id": "headline",
+        "type": "kpis",
+        "tiles": [
+          {
+            "aggregate": "count",
+            "label": "Runs",
+            "value": 301,
+            "previous": 273,
+            "change": 0.10256410256410256,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "error_rate",
+            "label": "Failure rate",
+            "value": 0.009966777408637873,
+            "previous": 0.01098901098901099,
+            "change": -0.09302325581395361,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "p95_duration",
+            "label": "Slowest 5% took over",
+            "value": 1377,
+            "previous": 1342,
+            "change": 0.02608047690014903,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "new_error_reasons",
+            "label": "New errors this period",
+            "value": 0,
+            "change": null,
+            "status": "ok",
+            "compare": true
+          }
+        ]
+      },
+      {
+        "id": "failures",
+        "type": "exceptions",
+        "title": "Failures by cause",
+        "status": "error",
+        "runs": 3,
+        "causes": [
+          {
+            "reason": "Invoice processing error",
+            "runs": 2,
+            "workflows": ["Invoice processing"],
+            "firstSeen": "2026-09-21T00:00:00.000Z",
+            "lastSeen": "2026-09-25T00:00:00.000Z",
+            "examples": [
+              "2a95faeb-4be2-9de2-cb08-e4f4be49209b",
+              "01160fdb-8f10-d734-45bc-1c2e50476cf7"
+            ],
+            "isNew": false
+          },
+          {
+            "reason": "Lead enrichment error",
+            "runs": 1,
+            "workflows": ["Lead enrichment"],
+            "firstSeen": "2026-09-21T02:00:00.000Z",
+            "lastSeen": "2026-09-21T02:00:00.000Z",
+            "examples": ["aeff5bfa-b26b-783a-0fd6-85e25aaa31b6"],
+            "isNew": false
+          }
+        ],
+        "more": null,
+        "affected": null
+      },
+      {
+        "id": "changes",
+        "type": "changes",
+        "title": "What changed",
+        "items": []
+      }
+    ],
+    "labels": {
+      "workflow": {},
+      "reason": {}
+    }
+  },
+  "team_digest_empty": {
+    "version": 1,
+    "period": {
+      "start": "2026-09-21",
+      "end": "2026-09-27",
+      "label": "21–27 September 2026"
+    },
+    "previousPeriod": {
+      "start": "2026-09-14",
+      "end": "2026-09-20",
+      "label": "14–20 September 2026"
+    },
+    "hasPrevious": true,
+    "attentionCount": 0,
+    "blocks": [
+      {
+        "id": "summary",
+        "type": "summary",
+        "text": "0 runs in 21–27 September 2026. Nothing needs attention this period."
+      },
+      {
+        "id": "attention",
+        "type": "needs_attention",
+        "items": []
+      },
+      {
+        "id": "headline",
+        "type": "kpis",
+        "tiles": [
+          {
+            "aggregate": "count",
+            "label": "Runs",
+            "value": 0,
+            "previous": 0,
+            "change": null,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "error_rate",
+            "label": "Failure rate",
+            "value": null,
+            "previous": null,
+            "change": null,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "p95_duration",
+            "label": "Slowest 5% took over",
+            "value": null,
+            "previous": null,
+            "change": null,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "new_error_reasons",
+            "label": "New errors this period",
+            "value": 0,
+            "change": null,
+            "status": "ok",
+            "compare": true
+          }
+        ]
+      },
+      {
+        "id": "failures",
+        "type": "exceptions",
+        "title": "Failures by cause",
+        "status": "error",
+        "runs": 0,
+        "causes": [],
+        "more": null,
+        "affected": null
+      },
+      {
+        "id": "changes",
+        "type": "changes",
+        "title": "What changed",
+        "items": []
+      }
+    ],
+    "labels": {
+      "workflow": {},
+      "reason": {}
+    }
+  },
+  "team_digest_labelled": {
+    "version": 1,
+    "period": {
+      "start": "2026-09-21",
+      "end": "2026-09-27",
+      "label": "21–27 September 2026"
+    },
+    "previousPeriod": {
+      "start": "2026-09-14",
+      "end": "2026-09-20",
+      "label": "14–20 September 2026"
+    },
+    "hasPrevious": true,
+    "attentionCount": 0,
+    "blocks": [
+      {
+        "id": "summary",
+        "type": "summary",
+        "text": "301 runs in 21–27 September 2026, up 10.3% on the previous period. 1.0% of runs failed, down from 1.1%. Nothing needs attention this period."
+      },
+      {
+        "id": "attention",
+        "type": "needs_attention",
+        "items": []
+      },
+      {
+        "id": "headline",
+        "type": "kpis",
+        "tiles": [
+          {
+            "aggregate": "count",
+            "label": "Runs",
+            "value": 301,
+            "previous": 273,
+            "change": 0.10256410256410256,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "error_rate",
+            "label": "Failure rate",
+            "value": 0.009966777408637873,
+            "previous": 0.01098901098901099,
+            "change": -0.09302325581395361,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "p95_duration",
+            "label": "Slowest 5% took over",
+            "value": 1377,
+            "previous": 1342,
+            "change": 0.02608047690014903,
+            "status": "ok",
+            "compare": true
+          },
+          {
+            "aggregate": "new_error_reasons",
+            "label": "New errors this period",
+            "value": 0,
+            "change": null,
+            "status": "ok",
+            "compare": true
+          }
+        ]
+      },
+      {
+        "id": "failures",
+        "type": "exceptions",
+        "title": "Failures by cause",
+        "status": "error",
+        "runs": 3,
+        "causes": [
+          {
+            "reason": "Invoice processing error",
+            "runs": 2,
+            "workflows": ["Invoice processing"],
+            "firstSeen": "2026-09-21T00:00:00.000Z",
+            "lastSeen": "2026-09-25T00:00:00.000Z",
+            "examples": [
+              "2a95faeb-4be2-9de2-cb08-e4f4be49209b",
+              "01160fdb-8f10-d734-45bc-1c2e50476cf7"
+            ],
+            "isNew": false
+          },
+          {
+            "reason": "Lead enrichment error",
+            "runs": 1,
+            "workflows": ["Lead enrichment"],
+            "firstSeen": "2026-09-21T02:00:00.000Z",
+            "lastSeen": "2026-09-21T02:00:00.000Z",
+            "examples": ["aeff5bfa-b26b-783a-0fd6-85e25aaa31b6"],
+            "isNew": false
+          }
+        ],
+        "more": null,
+        "affected": null
+      },
+      {
+        "id": "changes",
+        "type": "changes",
+        "title": "What changed",
+        "items": []
+      }
+    ],
+    "labels": {
+      "workflow": {
+        "Lead enrichment": "Finding new leads"
+      },
+      "reason": {
+        "Lead enrichment error": "Lead could not be found"
+      }
+    }
+  }
+}

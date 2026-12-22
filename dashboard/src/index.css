@@ -1,0 +1,659 @@
+@import 'tailwindcss';
+
+/* Light-mode-only styles where a token isn't enough. */
+@custom-variant light (&:where(.light, .light *));
+
+@layer base {
+  html {
+    overscroll-behavior: none;
+    background-color: var(--color-bg-base);
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  /* Themed checkboxes, so a plain input needs no classes. Switches
+     (role="switch") draw their own track. */
+  input[type='checkbox']:not([role='switch']) {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: 0.1875rem;
+    background-color: var(--color-bg-input);
+    cursor: pointer;
+    transition:
+      background-color 120ms ease-out,
+      border-color 120ms ease-out;
+
+    &::before {
+      content: '';
+      width: 0.625rem;
+      height: 0.625rem;
+      background-color: var(--color-bg-base);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 5.2 4 7.5l4.5-5' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+      transform: scale(0);
+      transition: transform 120ms ease-out;
+    }
+
+    &:hover:not(:disabled, :checked, :indeterminate) {
+      border-color: var(--color-text-muted);
+    }
+
+    &:checked,
+    &:indeterminate {
+      border-color: var(--color-text-primary);
+      background-color: var(--color-text-primary);
+
+      &::before {
+        transform: scale(1);
+      }
+    }
+
+    &:indeterminate::before {
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 5h6' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.4;
+    }
+
+    /* Forced colours would hide the cut-out check. */
+    @media (forced-colors: active) {
+      appearance: auto;
+
+      &::before {
+        content: none;
+      }
+    }
+  }
+
+  /* Themed radio buttons, matching the checkboxes. */
+  input[type='radio'] {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: 9999px;
+    background-color: var(--color-bg-input);
+    cursor: pointer;
+    transition:
+      background-color 120ms ease-out,
+      border-color 120ms ease-out;
+
+    &::before {
+      content: '';
+      width: 0.375rem;
+      height: 0.375rem;
+      border-radius: 9999px;
+      background-color: var(--color-bg-base);
+      transform: scale(0);
+      transition: transform 120ms ease-out;
+    }
+
+    &:hover:not(:disabled, :checked) {
+      border-color: var(--color-text-muted);
+    }
+
+    &:checked {
+      border-color: var(--color-text-primary);
+      background-color: var(--color-text-primary);
+
+      &::before {
+        transform: scale(1);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.4;
+    }
+
+    /* Forced colours would hide the dot. */
+    @media (forced-colors: active) {
+      appearance: auto;
+
+      &::before {
+        content: none;
+      }
+    }
+  }
+}
+
+/* Portal typeface, loaded by usePortalTypeface. */
+.portal-type {
+  font-family:
+    'Hanken Grotesk',
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Portals use sentence case: undo shared pages' uppercase labels and lift
+   the tiniest sizes. */
+.portal-type .uppercase {
+  text-transform: none;
+  letter-spacing: normal;
+}
+.portal-type .uppercase:is(.text-\[10px\], .text-\[11px\]) {
+  font-size: 12px;
+}
+
+@theme {
+  /* Loaded in index.html. */
+  --font-sans:
+    'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Controls (rounded-control). */
+  --radius-control: 0.25rem;
+  /* Cards, panels, menus and modals (rounded-surface). */
+  --radius-surface: 0.375rem;
+
+  /* Darkest to lightest: chrome < base < surface < elevated < overlay <
+     raised. Input and muted sit just below surface. */
+  --color-bg-base: #080807;
+  /* The frame around the content panel. */
+  --color-bg-chrome: #050504;
+  --color-bg-surface: #100f0e;
+  --color-bg-elevated: #181715;
+  --color-bg-overlay: #211f1d;
+  /* Selected segmented-control option. */
+  --color-bg-raised: #2a2825;
+  --color-bg-input: #0c0b0a;
+  --color-bg-muted: #0c0b0a;
+
+  /* Translucent, so one token works on any surface. */
+  --color-border: rgb(255 255 255 / 0.075);
+  --color-border-strong: rgb(255 255 255 / 0.14);
+
+  --color-card-ring: rgb(255 255 255 / 0.08);
+  /* Firmer than a card's: panel and frame are both near-black. */
+  --color-panel-edge: rgb(255 255 255 / 0.09);
+
+  /* Desaturated so code doesn't borrow the loud status colours. */
+  --color-syntax-key: #e8e5e0;
+  --color-syntax-string: #9fc9a0;
+  --color-syntax-number: #a5b4fc;
+  --color-syntax-punct: #65605a;
+  --color-syntax-gutter: #3e3b37;
+
+  --color-text-primary: #edebe7;
+  --color-text-secondary: #b5b0a9;
+  --color-text-muted: #87827b;
+  --color-text-inverse: #080807;
+
+  --color-accent: #f5b544;
+  --color-accent-hover: #f8c76d;
+  --color-accent-muted: rgb(245 181 68 / 0.13);
+  --color-accent-contrast: #1f1405;
+
+  --color-btn-primary-bg: #f5b544;
+  --color-btn-primary-bg-hover: #f8c76d;
+  --color-btn-primary-text: #1f1405;
+  --color-btn-primary-border: transparent;
+
+  --color-success: #4ade80;
+  --color-success-muted: rgb(74 222 128 / 0.12);
+  --color-warning: #fb923c;
+  --color-warning-muted: rgb(251 146 60 / 0.13);
+  --color-danger: #f7637a;
+  --color-danger-muted: rgb(247 99 122 / 0.12);
+  --color-info: #60a5fa;
+  --color-info-muted: rgb(96 165 250 / 0.12);
+
+  /* Compare page runs: clear of the orange, red and green used for
+     changed, removed and added. Same in both themes. */
+  --color-run-a: #2563eb;
+  --color-run-b: #db2777;
+
+  /* Chart fills, opaque and per theme. ok stays quiet ink so only warnings
+     and errors stand out. Series 1-8 are colour-blind validated and never
+     reordered; light amber, aqua, yellow and pink are under 3:1 contrast,
+     so their charts keep a legend. */
+  --color-chart-ok: color-mix(
+    in srgb,
+    var(--color-text-primary) 20%,
+    var(--color-bg-surface)
+  );
+  --color-chart-warn: #e5822e;
+  --color-chart-error: #d43f52;
+  --color-chart-1: #3987e5;
+  --color-chart-2: #d95926;
+  --color-chart-3: #199e70;
+  --color-chart-4: #c98500;
+  --color-chart-5: #d55181;
+  --color-chart-6: #008300;
+  --color-chart-7: #9085e9;
+  --color-chart-8: #e66767;
+}
+
+/* Mirrors @theme, so a subtree can force dark under a .light ancestor. */
+.dark {
+  --color-bg-base: #080807;
+  --color-bg-chrome: #050504;
+  --color-bg-surface: #100f0e;
+  --color-bg-elevated: #181715;
+  --color-bg-overlay: #211f1d;
+  --color-bg-raised: #2a2825;
+  --color-bg-input: #0c0b0a;
+  --color-bg-muted: #0c0b0a;
+
+  --color-border: rgb(255 255 255 / 0.075);
+  --color-border-strong: rgb(255 255 255 / 0.14);
+
+  --color-card-ring: rgb(255 255 255 / 0.08);
+  --color-panel-edge: rgb(255 255 255 / 0.09);
+
+  --color-syntax-key: #e8e5e0;
+  --color-syntax-string: #9fc9a0;
+  --color-syntax-number: #a5b4fc;
+  --color-syntax-punct: #65605a;
+  --color-syntax-gutter: #3e3b37;
+
+  --color-text-primary: #edebe7;
+  --color-text-secondary: #b5b0a9;
+  --color-text-muted: #87827b;
+  --color-text-inverse: #080807;
+
+  --color-accent: #f5b544;
+  --color-accent-hover: #f8c76d;
+  --color-accent-muted: rgb(245 181 68 / 0.13);
+  --color-accent-contrast: #1f1405;
+
+  --color-btn-primary-bg: #f5b544;
+  --color-btn-primary-bg-hover: #f8c76d;
+  --color-btn-primary-text: #1f1405;
+  --color-btn-primary-border: transparent;
+
+  --color-success: #4ade80;
+  --color-success-muted: rgb(74 222 128 / 0.12);
+  --color-warning: #fb923c;
+  --color-warning-muted: rgb(251 146 60 / 0.13);
+  --color-danger: #f7637a;
+  --color-danger-muted: rgb(247 99 122 / 0.12);
+  --color-info: #60a5fa;
+  --color-info-muted: rgb(96 165 250 / 0.12);
+
+  --color-chart-ok: color-mix(
+    in srgb,
+    var(--color-text-primary) 20%,
+    var(--color-bg-surface)
+  );
+  --color-chart-warn: #e5822e;
+  --color-chart-error: #d43f52;
+  --color-chart-1: #3987e5;
+  --color-chart-2: #d95926;
+  --color-chart-3: #199e70;
+  --color-chart-4: #c98500;
+  --color-chart-5: #d55181;
+  --color-chart-6: #008300;
+  --color-chart-7: #9085e9;
+  --color-chart-8: #e66767;
+}
+
+.light {
+  --color-bg-base: #ffffff;
+  --color-bg-surface: #ffffff;
+  --color-bg-elevated: #f4f4f7;
+  --color-bg-overlay: #ebebef;
+  --color-bg-raised: #ffffff;
+  --color-bg-input: #ffffff;
+  --color-bg-muted: #fafafb;
+
+  --color-border: rgb(20 20 40 / 0.09);
+  --color-border-strong: rgb(20 20 40 / 0.17);
+
+  /* White on white: cards stand off the page by their ring. */
+  --color-card-ring: rgb(20 20 40 / 0.09);
+  --color-panel-edge: rgb(20 20 40 / 0.08);
+
+  --color-syntax-key: #18181b;
+  --color-syntax-string: #3f7d54;
+  --color-syntax-number: #5b53d6;
+  --color-syntax-punct: #9a9aa6;
+  --color-syntax-gutter: #b8b8c3;
+
+  --color-text-primary: #18181b;
+  --color-text-secondary: #4d4d57;
+  --color-text-muted: #6b6b76;
+  --color-text-inverse: #ffffff;
+
+  --color-accent: #b45309;
+  --color-accent-hover: #92400e;
+  --color-accent-muted: rgb(245 158 11 / 0.14);
+  --color-accent-contrast: #ffffff;
+
+  /* Deeper amber with a hairline, so it keeps an edge on white. Portals
+     swap it for ink (PortalBrandingContext). */
+  --color-btn-primary-bg: #eb9c2c;
+  --color-btn-primary-bg-hover: #f0aa45;
+  --color-btn-primary-text: #1f1405;
+  --color-btn-primary-border: rgb(146 64 14 / 0.28);
+
+  --color-success: #15803d;
+  --color-success-muted: rgb(34 197 94 / 0.12);
+  --color-warning: #c2410c;
+  --color-warning-muted: rgb(249 115 22 / 0.12);
+  --color-danger: #c81e4a;
+  --color-danger-muted: rgb(225 29 72 / 0.1);
+  --color-info: #1d4ed8;
+  --color-info-muted: rgb(59 130 246 / 0.1);
+
+  --color-chart-ok: color-mix(
+    in srgb,
+    var(--color-text-primary) 20%,
+    var(--color-bg-surface)
+  );
+  --color-chart-warn: #ec8a2e;
+  --color-chart-error: #d4483b;
+  --color-chart-1: #2a78d6;
+  --color-chart-2: #eb6834;
+  --color-chart-3: #1baf7a;
+  --color-chart-4: #eda100;
+  --color-chart-5: #e87ba4;
+  --color-chart-6: #008300;
+  --color-chart-7: #6250d6;
+  --color-chart-8: #e34948;
+}
+
+body {
+  background-color: var(--color-bg-base);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Surface textures. Kept out of @theme so Tailwind doesn't make utilities
+   of them. */
+:root,
+.dark {
+  /* Alpha comes from the noise's red channel, pushed down so most pixels
+     stay clear. */
+  --surface-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .1 0 0 0 -.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --card-sheen: linear-gradient(rgb(255 255 255 / 0.03), transparent 140px);
+}
+
+.light {
+  --surface-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .24 0 0 0 0 .16 0 0 0 0 .08 .1 0 0 0 -.045'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* A white sheen can't show on white, so shade the foot instead. */
+  --card-sheen: linear-gradient(transparent, rgb(80 60 30 / 0.025));
+}
+
+@utility surface-frame {
+  background-color: var(--color-bg-chrome);
+}
+
+/* Also worn by the sticky PageHeader, at the same origin so the grain lines
+   up. */
+@utility surface-panel {
+  background-color: var(--color-bg-base);
+  background-image: var(--surface-grain);
+}
+
+/* For branded pages (PortalSignInPage), which set their colours inline. */
+@utility surface-brand {
+  background-color: var(--color-bg-base);
+}
+
+/* The app's light mode uses warm stone greys, unlike the cool ones .light
+   has elsewhere (portals, popovers). */
+.light :is(.surface-frame, .surface-panel) {
+  --color-bg-chrome: #f4f2ee;
+  --color-bg-base: #ffffff;
+  --color-bg-surface: #ffffff;
+  --color-bg-elevated: #f5f3ef;
+  --color-bg-overlay: #ebe8e2;
+  --color-bg-raised: #ffffff;
+  --color-bg-input: #ffffff;
+  --color-bg-muted: #faf9f6;
+
+  --color-border: rgb(60 40 20 / 0.1);
+  --color-border-strong: rgb(60 40 20 / 0.18);
+  --color-card-ring: rgb(60 40 20 / 0.1);
+  --color-panel-edge: rgb(60 40 20 / 0.11);
+
+  --color-syntax-key: #1c1917;
+  --color-syntax-string: #4d7c3a;
+  --color-syntax-number: #5b53d6;
+  --color-syntax-punct: #a39d95;
+  --color-syntax-gutter: #c4bdb5;
+
+  --color-text-primary: #1c1917;
+  --color-text-secondary: #4a4540;
+  --color-text-muted: #6f6862;
+}
+
+/* A ring rather than a border, so nested cards don't stack borders or shift
+   their contents. */
+@utility card {
+  background-color: var(--color-bg-surface);
+  border-radius: var(--radius-surface);
+  box-shadow: 0 0 0 1px var(--color-card-ring);
+}
+
+/* For short fixed wording only, never user-entered names. */
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* At most one per page. Pair with card. */
+@utility card-lit {
+  position: relative;
+  /* Only here: on tall cards the sheen reads as a band. */
+  background-image: var(--card-sheen);
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline: 14%;
+    top: -1px;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--color-accent) 70%, transparent),
+      transparent
+    );
+  }
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Modal (components/Modal.tsx). */
+.modal-backdrop {
+  animation: modal-fade 160ms ease-out;
+}
+
+.modal-panel {
+  animation: modal-rise 200ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* Popover (components/Popover.tsx). */
+.popover-panel {
+  animation: popover-drop 140ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@keyframes popover-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes modal-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes modal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+/* Splash (components/SplashScreen.tsx). With no animation, it rests on the
+   finished mark. */
+.splash-span {
+  transform-box: fill-box;
+  animation: splash-span 2s cubic-bezier(0.65, 0, 0.35, 1) infinite both;
+}
+
+.splash-cut {
+  fill: none;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: splash-cut 2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+/* The origin swaps at full width, where it's invisible. */
+@keyframes splash-span {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  30% {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+  72% {
+    transform: scaleX(1);
+    transform-origin: right center;
+  }
+  92%,
+  100% {
+    transform: scaleX(0);
+    transform-origin: right center;
+  }
+}
+
+@keyframes splash-cut {
+  0%,
+  42% {
+    stroke-dashoffset: 1;
+  }
+  56%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Sign-in (auth/SignInForm.tsx). */
+.auth-card {
+  background-color: var(--color-bg-surface);
+  border-radius: var(--radius-surface);
+  box-shadow: 0 0 0 1px var(--color-card-ring);
+  animation: modal-rise 360ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.auth-step {
+  animation: auth-step-in 280ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.code-shake {
+  animation: code-shake 400ms ease-out;
+}
+
+@keyframes auth-step-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+@keyframes code-shake {
+  15% {
+    transform: translateX(-8px);
+  }
+  30% {
+    transform: translateX(8px);
+  }
+  45% {
+    transform: translateX(-5px);
+  }
+  60% {
+    transform: translateX(5px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+}
+
+/* A fake caret: the real input's is hidden under the boxes. */
+.code-caret {
+  animation: code-caret 1s steps(1) infinite;
+}
+
+@keyframes code-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-span,
+  .splash-cut,
+  .modal-backdrop,
+  .modal-panel,
+  .auth-card,
+  .auth-step,
+  .code-shake,
+  .code-caret {
+    animation: none;
+  }
+}

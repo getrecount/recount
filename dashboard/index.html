@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+    />
+    <title>Recount Dashboard</title>
+    <script>
+      // Portals paint white (not the dark theme) and hide Recount's name
+      // until their branding loads. Host detection mirrors src/config.ts;
+      // src/index.test.ts keeps them in step.
+      (function () {
+        var reserved = [
+          'app',
+          'www',
+          'api',
+          'cdn',
+          'auth',
+          'admin',
+          'portal',
+          'domains',
+          'staging',
+          'accounts',
+          'mail',
+          'support',
+          'help',
+          'blog',
+          'docs',
+          'status',
+          'dashboard'
+        ];
+        // Substituted by vite.config.ts.
+        var root = __PORTAL_ROOT_DOMAIN__;
+        var h = location.hostname;
+        function under(domain) {
+          return h.slice(-domain.length - 1) === '.' + domain;
+        }
+        var suffix = under(root) ? root : under('localhost') ? 'localhost' : '';
+        var ours =
+          h === root ||
+          h === 'localhost' ||
+          suffix !== '' ||
+          /^[\d.]+$/.test(h) ||
+          h.charAt(0) === '[';
+        var label = suffix ? h.slice(0, -suffix.length - 1) : '';
+        var portal = ours
+          ? label !== '' &&
+            label.indexOf('.') === -1 &&
+            reserved.indexOf(label) === -1
+          : true;
+        if (!portal) {
+          return;
+        }
+        document.documentElement.classList.add('light');
+        document.title = '';
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
