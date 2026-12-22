@@ -33,7 +33,7 @@ RUN test -n "$VITE_API_URL" || (echo 'VITE_API_URL is required' && exit 1)
 RUN test -n "$VITE_PORTAL_ROOT_DOMAIN" || (echo 'VITE_PORTAL_ROOT_DOMAIN is required' && exit 1)
 RUN pnpm --filter dashboard build
 
-FROM nginx:1.29-alpine
+FROM nginx:1.31-alpine
 
 COPY dashboard/nginx.conf /etc/nginx/conf.d/default.conf
 COPY dashboard/nginx-security-headers.conf /etc/nginx/snippets/security-headers.conf
