@@ -141,10 +141,10 @@
   }
 }
 
-/* Portal typeface, loaded by usePortalTypeface. */
+/* Portal typeface, loaded in main.tsx. */
 .portal-type {
   font-family:
-    'Hanken Grotesk',
+    'Hanken Grotesk Variable',
     ui-sans-serif,
     system-ui,
     -apple-system,
@@ -164,10 +164,12 @@
 }
 
 @theme {
-  /* Loaded in index.html. */
+  /* Loaded in main.tsx. */
   --font-sans:
-    'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    sans-serif;
+  --font-mono:
+    'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Controls (rounded-control). */
   --radius-control: 0.25rem;

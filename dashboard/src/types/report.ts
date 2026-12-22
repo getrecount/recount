@@ -166,7 +166,6 @@ export type ReportTemplateVersion = {
   definition: TemplateDefinition;
   createdByName: string | null;
   dateCreated: string;
-  // Includes deleted reports.
   reportCount: number;
 };
 
@@ -219,8 +218,6 @@ export type Report = {
   errorMessage: string | null;
   dateCreated: string;
   dateExpires: string | null;
-  dateDeleted: string | null;
-  deletedByName: string | null;
 };
 
 export type ReportDelivery = {
@@ -500,7 +497,6 @@ export type VerifiedReport = {
   teamName: string;
   dateCreated: string;
   dateExpires: string | null;
-  dateDeleted: string | null;
   expired: boolean;
 };
 

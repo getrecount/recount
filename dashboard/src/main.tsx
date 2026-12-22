@@ -2,6 +2,11 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
+// Served by the dashboard itself, so visitors' browsers never contact a font
+// host. Each is only fetched on pages that use it.
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '@fontsource-variable/hanken-grotesk';
 import './index.css';
 import SessionWatcher from './auth/SessionWatcher';
 import { onForeignHost, resolvePortalHost } from './config';

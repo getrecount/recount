@@ -18,6 +18,12 @@ export {
   type ArchivedTrace
 } from './archive';
 export {
+  deletePath,
+  queueFileDeletions,
+  removeReports,
+  reportPrefix
+} from './deletions';
+export {
   isFinal,
   markLateWrite,
   markPortalChange,

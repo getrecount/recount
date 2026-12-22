@@ -144,22 +144,6 @@ describe('purgeExpiredReports', () => {
     assert.equal((await row(report.id)).pdfPath, null);
   });
 
-  it("deletes a deleted report's files that S3 couldn't delete at the time", async () => {
-    const report = await seedReport(new Date(Date.now() + 86_400_000));
-    await db
-      .update(reports)
-      .set({ dateDeleted: new Date() })
-      .where(eq(reports.id, report.id));
-    const { s3, deleted } = stubS3();
-
-    assert.equal(await purgeExpiredReports(db, s3, 'assets'), 1);
-    assert.deepEqual(
-      deleted.sort(),
-      [report.pdfPath, report.snapshotPath].sort()
-    );
-    assert.equal((await row(report.id)).pdfPath, null);
-  });
-
   it("deletes an expired report's CSVs even when its snapshot delete throws", async () => {
     const report = await seedReport(new Date(Date.now() - 1000));
     const [file] = await db

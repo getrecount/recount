@@ -189,8 +189,7 @@ describe('ReportsPage', () => {
       attentionCount: 0,
       errorMessage: null,
       dateCreated: '2026-10-01T02:00:00Z',
-      dateExpires: null,
-      dateDeleted: null
+      dateExpires: null
     } as Report;
 
     beforeEach(() => {

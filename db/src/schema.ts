@@ -793,7 +793,8 @@ export const reportTemplateVersions = pgTable(
 );
 
 // An immutable report. Snapshot JSON and PDF live in S3, both hashed for
-// verification; at expiry the files go but the row and hashes stay.
+// verification; at expiry the files go but the row and hashes stay. Deleting
+// one removes everything (db/src/deletions.ts).
 export const reports = pgTable(
   'reports',
   {
@@ -861,7 +862,8 @@ export const reports = pgTable(
       .defaultNow(),
     // Null: kept forever.
     dateExpires: timestamp('date_expires', { withTimezone: true }),
-    // Files are deleted; the row stays for verification.
+    // No longer set: deleted reports' rows go too. Kept, with deletedBy, until
+    // no running version sets it; the purge job removes any that have it.
     dateDeleted: timestamp('date_deleted', { withTimezone: true }),
     deletedBy: uuid('deleted_by').references(() => users.id, {
       onDelete: 'set null'
@@ -906,6 +908,37 @@ export const reports = pgTable(
     )
   ]
 );
+
+// Periods whose scheduled report was deleted, so it isn't generated and sent
+// again.
+export const reportScheduleSkips = pgTable(
+  'report_schedule_skips',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    template: uuid('template')
+      .references(() => reportTemplates.id, { onDelete: 'cascade' })
+      .notNull(),
+    portal: uuid('portal').references(() => portalProjects.id, {
+      onDelete: 'cascade'
+    }),
+    periodStart: timestamp('period_start', { withTimezone: true }).notNull()
+  },
+  (t) => [
+    index('report_schedule_skips_template_idx').on(t.template, t.periodStart),
+    index('report_schedule_skips_portal_idx').on(t.portal)
+  ]
+);
+
+// Stored files whose rows are gone (db/src/deletions.ts). No foreign keys, as
+// it outlives what it's about.
+export const pendingDeletions = pgTable('pending_deletions', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  // A folder, ending in /, or a whole key.
+  path: text('path').notNull().unique(),
+  dateCreated: timestamp('date_created', { withTimezone: true })
+    .notNull()
+    .defaultNow()
+});
 
 // Extra report files (CSVs, trace manifests, traces), hashed into the
 // snapshot. Hashes aren't unique: identical exports produce identical files.

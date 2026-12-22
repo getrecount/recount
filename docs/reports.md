@@ -95,8 +95,11 @@ each portal. Changing who a template is for doesn't move reports it already made
   own. The public page at `/-/verify` hashes a PDF in the browser and says
   whether Recount issued it.
 - Reports never change. Regenerating one makes a new report that replaces it.
-- When a report expires or is deleted, its files are removed but its hashes stay,
-  so copies still verify.
+- When a report expires, its files are removed but its hashes stay, so copies
+  still verify.
+- Deleting a report removes its files, details and hashes, so copies no longer
+  verify. If any files can't be deleted then, the purge job retries them
+  (`db/src/deletions.ts`).
 - If late data changes a report's figures, the team sees a notice and can
   regenerate it.
 
@@ -133,6 +136,7 @@ but still verify. Without `reportScheduling`, schedules pause. Without
 | Rollups                          | `db/src/rollups.ts`, `db/src/summarise.ts`, `db/src/purge.ts`         |
 | Computing a report               | `reports/src/engine/`                                                 |
 | Generating, scheduling, queueing | `reports/src/generator/`                                              |
+| Deleting                         | `db/src/deletions.ts`                                                 |
 | PDF                              | `reports/src/render/`                                                 |
 | API                              | `api/src/services/reports.ts`, `api/src/services/reportDeliveries.ts` |
 | Dashboard                        | `dashboard/src/pages/project/reports/`, `dashboard/src/pages/portal/` |

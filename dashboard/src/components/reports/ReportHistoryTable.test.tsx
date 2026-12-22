@@ -10,19 +10,6 @@ import ReportHistoryTable, { ReportStatusBadge } from './ReportHistoryTable';
 import type { Report } from '@/types/report';
 
 describe('ReportStatusBadge', () => {
-  it('shows a deleted report as deleted, whatever else it is', () => {
-    render(
-      <ReportStatusBadge
-        report={{
-          status: 'complete',
-          dateExpires: '2020-01-01T00:00:00.000Z',
-          dateDeleted: '2019-06-01T00:00:00.000Z'
-        }}
-      />
-    );
-    expect(screen.getByText('Deleted')).toBeInTheDocument();
-  });
-
   it('shows an expired report as expired', () => {
     render(
       <ReportStatusBadge
@@ -46,8 +33,7 @@ describe('ReportHistoryTable', () => {
     attentionCount: 0,
     pdfHash: null,
     dateCreated: '2026-10-01T02:00:00.000Z',
-    dateExpires: null,
-    dateDeleted: null
+    dateExpires: null
   } as unknown as Report;
 
   it('shows the template version each was generated from, when asked', () => {

@@ -726,7 +726,6 @@ describe('verifyIssuedFile', () => {
       teamName: 'Team',
       dateCreated: report.dateCreated,
       dateExpires: report.dateExpires,
-      dateDeleted: null,
       expired: false
     };
     expect(result).toEqual({
@@ -839,61 +838,45 @@ describe('viewReport', () => {
 });
 
 describe('deleteReport', () => {
-  test('keeps the row and its hashes, drops its files, and records who', async () => {
+  test('deletes the row, hashes and files, so copies no longer verify', async () => {
     const project = await seedProject();
-    const hash = '12'.repeat(32);
+    const hash = 'd1'.repeat(32);
     const report = await seedCompleteReport(project, { pdfHash: hash });
-    const input = { projectId: project, reportId: report.id, userId: user };
+    const input = { projectId: project, reportId: report.id };
+    expect(await svc.verifyIssuedFile(hash)).toMatchObject({ match: true });
 
     await svc.deleteReport(input);
 
-    const [row] = await db
-      .select()
-      .from(schema.reports)
-      .where(eq(schema.reports.id, report.id));
-    expect(row).toMatchObject({
-      deletedBy: user,
-      snapshotPath: null,
-      pdfPath: null,
-      pdfHash: hash
-    });
-    expect(row.dateDeleted).toBeInstanceOf(Date);
-    const viewed = await svc.viewReport(input);
-    expect(viewed).toMatchObject({
-      deletedByName: 'Ada Lovelace',
-      snapshot: null
-    });
-    await expect(svc.getReportDownloadUrl(input)).rejects.toThrow(
-      'This report was deleted'
+    expect(await svc.verifyIssuedFile(hash)).toEqual({ match: false });
+    expect(
+      await db
+        .select()
+        .from(schema.reports)
+        .where(eq(schema.reports.id, report.id))
+    ).toEqual([]);
+    // Queued for the purge job, in case deleting them now failed.
+    const queued = await db.select().from(schema.pendingDeletions);
+    expect(queued.map((d) => d.path)).toContain(
+      `reports/${project}/${report.id}/`
     );
-    expect((await svc.getRetainedReports(project)).count).toBe(0);
-    // Still genuine, and says so.
-    expect(await svc.verifyIssuedFile(hash)).toMatchObject({
-      match: true,
-      report: { id: report.id, dateDeleted: row.dateDeleted }
+    await expect(svc.deleteReport(input)).rejects.toMatchObject({
+      name: 'NotFound'
     });
-    await expect(svc.deleteReport(input)).rejects.toThrow('already deleted');
   });
 
-  test("leaves files S3 couldn't delete to the purge job", async () => {
+  test('hides reports an earlier version marked deleted, until they are purged', async () => {
     const project = await seedProject();
-    const report = await seedCompleteReport(project);
-    const input = { projectId: project, reportId: report.id, userId: user };
-    // S3 is a stub without send(), so deleting the files fails.
-    vi.stubEnv('ASSETS_BUCKET', 'assets');
-    try {
-      await svc.deleteReport(input);
-    } finally {
-      vi.unstubAllEnvs();
-    }
-    const [row] = await db
-      .select()
-      .from(schema.reports)
+    const hash = 'd2'.repeat(32);
+    const report = await seedCompleteReport(project, { pdfHash: hash });
+    await db
+      .update(schema.reports)
+      .set({ dateDeleted: new Date() })
       .where(eq(schema.reports.id, report.id));
-    expect(row.dateDeleted).toBeInstanceOf(Date);
-    expect(row.pdfPath).toBe(report.pdfPath);
-    // Unreadable all the same.
-    expect((await svc.viewReport(input)).snapshot).toBeNull();
+    expect(await svc.verifyIssuedFile(hash)).toEqual({ match: false });
+    expect(await svc.listReports(project)).toEqual([]);
+    await expect(
+      svc.viewReport({ projectId: project, reportId: report.id })
+    ).rejects.toMatchObject({ name: 'NotFound' });
   });
 
   test("refuses while it's being generated, or from another project", async () => {
@@ -903,13 +886,12 @@ describe('deleteReport', () => {
     await expect(
       svc.deleteReport({
         projectId: project,
-        reportId: pending.id,
-        userId: user
+        reportId: pending.id
       })
     ).rejects.toThrow('still being generated');
     const done = await seedCompleteReport(project);
     await expect(
-      svc.deleteReport({ projectId: other, reportId: done.id, userId: user })
+      svc.deleteReport({ projectId: other, reportId: done.id })
     ).rejects.toMatchObject({ name: 'NotFound' });
   });
 });
@@ -1853,25 +1835,25 @@ describe('deleting a template', () => {
     const [listed] = await svc.listReports(project);
     expect(listed).toMatchObject({
       id: report,
-      templateDeleted: true,
-      dateDeleted: null
+      templateDeleted: true
     });
   });
 
-  test('deletes its reports too when an admin asks, each on record', async () => {
+  test('deletes its reports too when an admin asks', async () => {
     const project = await seedProject();
     const created = await newTemplate(project);
     const report = await reportFrom(project, created.id);
     const other = await reportFrom(project, (await newTemplate(project)).id);
 
-    await svc.deleteTemplate(project, created.id, { reportsDeletedBy: user });
-    const byId = new Map(
-      (await svc.listReports(project)).map((r) => [r.id, r])
-    );
-    expect(byId.get(report)).toMatchObject({ deletedByName: 'Ada Lovelace' });
-    expect(byId.get(report)?.dateDeleted).toBeInstanceOf(Date);
+    await svc.deleteTemplate(project, created.id, { deleteReports: true });
     // Another template's report is untouched.
-    expect(byId.get(other)?.dateDeleted).toBeNull();
+    expect((await svc.listReports(project)).map((r) => r.id)).toEqual([other]);
+    expect(
+      await db
+        .select()
+        .from(schema.reports)
+        .where(eq(schema.reports.id, report))
+    ).toEqual([]);
   });
 
   test('refuses, deleting nothing, while one of its reports is being generated', async () => {
@@ -1881,7 +1863,7 @@ describe('deleting a template', () => {
     await reportFrom(project, created.id, 'pending');
 
     await expect(
-      svc.deleteTemplate(project, created.id, { reportsDeletedBy: user })
+      svc.deleteTemplate(project, created.id, { deleteReports: true })
     ).rejects.toThrow('still being generated');
     expect(await svc.listTemplates(project)).toHaveLength(1);
     const [row] = await db

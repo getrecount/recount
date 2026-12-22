@@ -282,7 +282,7 @@ export async function deleteTemplateController(
       );
     }
     await deleteTemplate(req.recountProject!.id, templateId, {
-      reportsDeletedBy: reports ? req.recountUser!.id : undefined
+      deleteReports: !!reports
     });
     res.status(204).end();
   } catch (err) {
@@ -343,8 +343,7 @@ export async function deleteReportController(
     const { reportId } = reportParamsSchema.parse(req.params);
     await deleteReport({
       projectId: req.recountProject!.id,
-      reportId,
-      userId: req.recountUser!.id
+      reportId
     });
     res.status(204).end();
   } catch (err) {

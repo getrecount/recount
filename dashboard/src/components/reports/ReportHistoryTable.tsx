@@ -18,11 +18,8 @@ export function ReportStatusBadge({
   report
 }: {
   report: Pick<Report, 'status'> &
-    Partial<Pick<Report, 'errorMessage' | 'dateExpires' | 'dateDeleted'>>;
+    Partial<Pick<Report, 'errorMessage' | 'dateExpires'>>;
 }) {
-  if (report.dateDeleted) {
-    return <Badge label="Deleted" variant="neutral" />;
-  }
   // A pending report with an error is waiting to try again.
   if (report.status === 'pending' && report.errorMessage) {
     return (

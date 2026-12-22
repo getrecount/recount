@@ -686,8 +686,7 @@ function RecordsHint({
   );
 }
 
-// Reports are kept unless an admin deletes them too; deleted ones stay on
-// record so they still verify.
+// Reports are kept unless an admin deletes them too.
 function DeleteTemplateModal({
   template,
   onClose,
@@ -758,8 +757,8 @@ function DeleteTemplateModal({
               />
               <span>
                 Also delete its {reports}. They can no longer be viewed or
-                downloaded, but copies already shared can still be checked on
-                the verify page.
+                downloaded, and copies already shared will no longer pass the
+                verify page.
               </span>
             </label>
           )}

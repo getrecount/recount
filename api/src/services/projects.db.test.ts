@@ -4,12 +4,8 @@ import * as schema from 'db';
 vi.mock('./database', async () =>
   (await import('@/test/database')).mockDatabase()
 );
-const deleteReportFiles = vi.hoisted(() => vi.fn(async (_: string[]) => true));
-vi.mock('./reportFiles', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./reportFiles')>()),
-  deleteReportFiles
-}));
-vi.mock('./s3', () => ({ s3: {} }));
+const deleteFiles = vi.hoisted(() => vi.fn(async (_: string[]) => undefined));
+vi.mock('./storedFiles', () => ({ deleteFiles }));
 
 const { default: db } = await import('./database');
 const { seedProject, seedTeam, seedUser } = await import('@/test/seed');
@@ -25,7 +21,10 @@ const {
   updateProject
 } = await import('./projects');
 
-beforeEach(() => deleteReportFiles.mockClear());
+const queuedDeletions = async () =>
+  (await db.select().from(schema.pendingDeletions)).map((d) => d.path);
+
+beforeEach(() => deleteFiles.mockClear());
 
 describe('createProject', () => {
   test('makes a slug from the name', async () => {
@@ -150,10 +149,10 @@ describe('deleteProject', () => {
 
     const left = await getProjectsForTeam(project.team);
     expect(left.map((p) => p.id)).toEqual([neighbour.id]);
-    expect(deleteReportFiles).toHaveBeenCalledWith([
-      `reports/${project.id}/`,
-      `archive/${project.id}/`
-    ]);
+    const files = [`reports/${project.id}/`, `archive/${project.id}/`];
+    expect(deleteFiles).toHaveBeenCalledWith(files);
+    // For the purge job, in case that failed.
+    expect(await queuedDeletions()).toEqual(files);
   });
 });
 

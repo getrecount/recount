@@ -5,10 +5,8 @@ import * as schema from 'db';
 vi.mock('./database', async () =>
   (await import('@/test/database')).mockDatabase()
 );
-const deleteBrandingAsset = vi.hoisted(() =>
-  vi.fn(async (_: { teamSlug: string; hash: string }) => undefined)
-);
-vi.mock('./s3', () => ({ deleteBrandingAsset }));
+const deleteFiles = vi.hoisted(() => vi.fn(async (_: string[]) => undefined));
+vi.mock('./storedFiles', () => ({ deleteFiles }));
 
 const { default: db } = await import('./database');
 const { setPlugins } = await import('@/plugins');
@@ -68,8 +66,7 @@ const yesterday = () => new Date(Date.now() - 24 * HOUR);
 
 beforeEach(() => {
   setPlugins([]);
-  deleteBrandingAsset.mockReset();
-  deleteBrandingAsset.mockResolvedValue(undefined);
+  deleteFiles.mockClear();
 });
 
 describe('createTeam', () => {
@@ -173,22 +170,23 @@ describe('deleteTeam', () => {
     expect(await teamExists(team.id)).toBe(true);
   });
 
-  test("clears up its portals' logos", async () => {
+  test("deletes its portals' logos and its projects' files, queueing them for the purge job", async () => {
     const team = await seedTeam();
     await seedPortal({ team: team.id, branding: { logo: 'hash-1' } });
     await seedPortal({ team: team.id });
-    await deleteTeam(team);
-    expect(deleteBrandingAsset.mock.calls).toEqual([
-      [{ teamSlug: team.slug, hash: 'hash-1' }]
-    ]);
-  });
+    const project = await seedProject({ team: team.id });
+    await seedProject();
 
-  test("still goes when a logo can't be deleted", async () => {
-    const team = await seedTeam();
-    await seedPortal({ team: team.id, branding: { logo: 'hash-1' } });
-    deleteBrandingAsset.mockRejectedValueOnce(new Error('s3 down'));
     await deleteTeam(team);
-    expect(await teamExists(team.id)).toBe(false);
+
+    const files = [
+      `branding/${team.slug}/_portals/hash-1.png`,
+      `reports/${project.id}/`,
+      `archive/${project.id}/`
+    ];
+    expect(deleteFiles).toHaveBeenCalledWith(files);
+    const queued = await db.select().from(schema.pendingDeletions);
+    expect(queued.map((d) => d.path)).toEqual(expect.arrayContaining(files));
   });
 });
 

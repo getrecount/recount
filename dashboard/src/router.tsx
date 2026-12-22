@@ -55,7 +55,6 @@ import PortalSummariesPage from '@/pages/portal/PortalSummariesPage';
 import PortalSidebar from '@/components/portal/PortalSidebar';
 import PortalMobileNav from '@/components/portal/PortalMobileNav';
 import PortalDocumentTitle from '@/components/portal/PortalDocumentTitle';
-import { usePortalTypeface } from '@/hooks/usePortalTypeface';
 import type { PortalNavigate } from '@/hooks/usePortalAwareNav';
 import { parsePeriodSearch, type PeriodSearch } from '@/utils/traceRange';
 import TracesPage from '@/pages/project/TracesPage';
@@ -255,7 +254,6 @@ function usePortalFullBleed(): boolean {
 }
 
 function PortalShell() {
-  usePortalTypeface();
   const fullBleed = usePortalFullBleed();
   return (
     <PageChromeProvider value="portal">

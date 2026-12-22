@@ -284,7 +284,7 @@ describe('deleteTemplateController', () => {
     } as Partial<Request>);
     await deleteTemplateController(req, res, next);
     expect(mockDeleteTemplate).toHaveBeenCalledWith('proj-1', TEMPLATE_ID, {
-      reportsDeletedBy: undefined
+      deleteReports: false
     });
     expect(res.status).toHaveBeenCalledWith(204);
   });
@@ -297,7 +297,7 @@ describe('deleteTemplateController', () => {
     } as Partial<Request>);
     await deleteTemplateController(req, res, next);
     expect(mockDeleteTemplate).toHaveBeenCalledWith('proj-1', TEMPLATE_ID, {
-      reportsDeletedBy: 'user-1'
+      deleteReports: true
     });
   });
 
@@ -376,8 +376,7 @@ describe('deleteReportController', () => {
     await deleteReportController(req, res, next);
     expect(mockDeleteReport).toHaveBeenCalledWith({
       projectId: 'proj-1',
-      reportId: REPORT_ID,
-      userId: 'user-1'
+      reportId: REPORT_ID
     });
     expect(res.status).toHaveBeenCalledWith(204);
   });

@@ -42,7 +42,8 @@ function Result({
           <p className="font-medium text-text-primary">No match</p>
           <p className="mt-1 text-text-secondary">
             <span className="break-all">{fileName}</span> wasn't issued by
-            Recount, or has been changed since.
+            Recount, has been changed since, or belongs to a report that's been
+            deleted.
           </p>
         </div>
       </div>
@@ -65,9 +66,7 @@ function Result({
     ['Issued by', report.teamName],
     ['Generated', formatDate(report.dateCreated, report.timezone)]
   ];
-  if (report.dateDeleted) {
-    rows.push(['Deleted', formatDate(report.dateDeleted, report.timezone)]);
-  } else if (report.expired && report.dateExpires) {
+  if (report.expired && report.dateExpires) {
     rows.push(['Expired', formatDate(report.dateExpires, report.timezone)]);
   }
   return (
@@ -77,10 +76,8 @@ function Result({
         <p className="font-medium text-text-primary">Genuine</p>
         <p className="mt-1 text-text-secondary">
           This is the exact file Recount issued, unchanged.
-          {report.dateDeleted
-            ? ' The team that issued it has since deleted their copy.'
-            : report.expired &&
-              ' The team that issued it no longer keeps a copy; it reached the end of its retention period.'}
+          {report.expired &&
+            ' The team that issued it no longer keeps a copy; it reached the end of its retention period.'}
           {(result.reports?.length ?? 0) > 1 &&
             ` The same file was issued by ${result.reports.length} reports; the newest is shown.`}
         </p>

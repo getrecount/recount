@@ -14,6 +14,7 @@ import {
   portals,
   projectSummaryDays,
   projects,
+  removeReports,
   reportDeliveries,
   reportTemplateVersions,
   reportTemplates,
@@ -191,6 +192,22 @@ describe('queueScheduledReports', () => {
     // Later runs that day find it already queued.
     await queueScheduledReports(db, NOW);
     assert.equal((await scheduledReports(template)).length, 1);
+  });
+
+  it("doesn't send a period's report again once it's been deleted", async () => {
+    const project = await seedProject();
+    await rollUp(project, { start: '2026-08-01', end: '2026-09-30' });
+    const [acme] = await insertPortals(db, [
+      { project, team: teamOf(project), name: 'Acme', slug: 'acme' }
+    ]);
+    const forTeam = await seedTemplate(project);
+    const forPortal = await seedTemplate(project, { portal: acme.id });
+    assert.equal(await queueScheduledReports(db, NOW), 2);
+
+    await removeReports(db, eq(reports.project, project));
+    assert.equal(await queueScheduledReports(db, NOW), 0);
+    assert.deepEqual(await scheduledReports(forTeam), []);
+    assert.deepEqual(await scheduledReports(forPortal), []);
   });
 
   it('queues last week on Monday for a weekly template', async () => {

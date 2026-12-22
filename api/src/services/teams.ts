@@ -9,10 +9,20 @@ import {
 } from 'drizzle-orm';
 
 import db from './database';
-import { invitations, teamMembers, teams, users } from 'db';
+import {
+  archivePrefix,
+  invitations,
+  projects,
+  queueFileDeletions,
+  reportPrefix,
+  teamMembers,
+  teams,
+  users
+} from 'db';
 import ApiError from '@/ApiError';
 import { toSlug, isReservedTeamSlug } from '@/utils/slugs';
-import { collectPortalAssetsForTeam, deletePortalAssets } from './portalAssets';
+import { teamLogoKeys } from './portalAssets';
+import { deleteFiles } from './storedFiles';
 import { beforeTeamDeleted, onTeamCreated } from '@/plugins';
 
 // Runs plugins' onTeamCreated in the same transaction.
@@ -99,11 +109,26 @@ export async function deleteTeam(
 ): Promise<void> {
   await beforeTeamDeleted(team);
 
-  const assets = await collectPortalAssetsForTeam(team.id);
-
-  await db.delete(teams).where(eq(teams.id, team.id));
-
-  await deletePortalAssets(assets, team.slug);
+  const files = await db.transaction(async (tx) => {
+    // Locked, so no project or portal is added once their files are listed.
+    await tx
+      .select({ id: teams.id })
+      .from(teams)
+      .where(eq(teams.id, team.id))
+      .for('update');
+    const owned = await tx
+      .select({ id: projects.id })
+      .from(projects)
+      .where(eq(projects.team, team.id));
+    const files = [
+      ...(await teamLogoKeys(tx, team)),
+      ...owned.flatMap((p) => [reportPrefix(p.id), archivePrefix(p.id)])
+    ];
+    await tx.delete(teams).where(eq(teams.id, team.id));
+    await queueFileDeletions(tx, files);
+    return files;
+  });
+  await deleteFiles(files);
 }
 
 export async function countMembersForTeam(teamId: string): Promise<number> {

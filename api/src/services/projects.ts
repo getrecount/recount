@@ -11,10 +11,18 @@ import {
 } from 'drizzle-orm';
 
 import db from './database';
-import { archivePrefix, projects, teamMembers, teams, traces } from 'db';
+import {
+  archivePrefix,
+  projects,
+  queueFileDeletions,
+  reportPrefix,
+  teamMembers,
+  teams,
+  traces
+} from 'db';
 import ApiError from '@/ApiError';
 import { toSlug } from '@/utils/slugs';
-import { deleteReportFiles, reportPrefix } from './reportFiles';
+import { deleteFiles } from './storedFiles';
 
 export async function createProject(
   name: string,
@@ -106,8 +114,12 @@ export async function updateProject(
 
 // Portal links go with it; portals belong to the team and stay.
 export async function deleteProject(projectId: string): Promise<void> {
-  await db.delete(projects).where(eq(projects.id, projectId));
-  await deleteReportFiles([reportPrefix(projectId), archivePrefix(projectId)]);
+  const files = [reportPrefix(projectId), archivePrefix(projectId)];
+  await db.transaction(async (tx) => {
+    await tx.delete(projects).where(eq(projects.id, projectId));
+    await queueFileDeletions(tx, files);
+  });
+  await deleteFiles(files);
 }
 
 export async function getProjectByIdForUser(

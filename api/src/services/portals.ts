@@ -13,6 +13,7 @@ import {
   type SQL
 } from 'drizzle-orm';
 import {
+  brandingKey,
   getTeamEntitlements,
   markPortalChange,
   portalApiKeys,
@@ -21,6 +22,8 @@ import {
   portalProjects,
   portals,
   projects,
+  queueFileDeletions,
+  reportPrefix,
   reports,
   teams
 } from 'db';
@@ -29,9 +32,8 @@ import ApiError from '@/ApiError';
 import logger from '@/services/logger';
 import type { PortalBrandingShape } from '@/utils/branding';
 import { toSlug } from '@/utils/slugs';
-import { deleteBrandingAsset } from './s3';
-import { brandingLogoHashes } from './portalAssets';
-import { deleteReportFiles, reportPrefix } from './reportFiles';
+import { brandingLogoHashes, teamLogoKeys } from './portalAssets';
+import { deleteFiles } from './storedFiles';
 import db, { isForeignKeyViolation, isUniqueViolation } from './database';
 import { limitReachedMessage } from '@/plugins';
 
@@ -298,35 +300,23 @@ export async function getPortalWithScope(
   return row ? withScope(row) : null;
 }
 
-// Logos are content-addressed per team, so portals can share an S3 object.
-// Must run after the DB write that could orphan a hash.
-async function deleteOrphanedLogos(
-  candidateHashes: string[],
-  teamId: string,
-  teamSlug: string
-): Promise<void> {
-  if (candidateHashes.length === 0) {
-    return;
+// Logos are content-addressed per team, so portals can share a stored file.
+// Queues those of `candidates` no portal uses any more, so call it after the
+// write that could orphan them. Returns their keys.
+async function queueOrphanedLogos(
+  tx: Tx,
+  candidates: string[],
+  team: { id: string; slug: string }
+): Promise<string[]> {
+  if (candidates.length === 0) {
+    return [];
   }
-
-  const remaining = await db
-    .select({ branding: portals.branding })
-    .from(portals)
-    .where(eq(portals.team, teamId));
-  const stillReferenced = new Set(
-    remaining.flatMap((p) => brandingLogoHashes(p.branding))
-  );
-
-  await Promise.all(
-    candidateHashes
-      .filter((hash) => !stillReferenced.has(hash))
-      .map((hash) =>
-        deleteBrandingAsset({ teamSlug, hash }).catch((err) => {
-          // The DB write succeeded; don't fail the request over a dangling object.
-          logger.error('Failed to delete branding asset', { hash, err });
-        })
-      )
-  );
+  const used = new Set(await teamLogoKeys(tx, team));
+  const orphaned = candidates
+    .map((hash) => brandingKey(team.slug, hash))
+    .filter((key) => !used.has(key));
+  await queueFileDeletions(tx, orphaned);
+  return orphaned;
 }
 
 export async function updatePortal(
@@ -340,22 +330,25 @@ export async function updatePortal(
 ): Promise<PortalWithProjects | null> {
   const previous = 'branding' in patch ? await getPortal(id, team.id) : null;
 
-  const [portal] = await db
-    .update(portals)
-    .set({ ...patch, dateUpdated: new Date() })
-    .where(and(eq(portals.id, id), eq(portals.team, team.id)))
-    .returning();
+  const { portal, orphaned } = await db.transaction(async (tx) => {
+    const [portal] = await tx
+      .update(portals)
+      .set({ ...patch, dateUpdated: new Date() })
+      .where(and(eq(portals.id, id), eq(portals.team, team.id)))
+      .returning();
+    const orphaned = portal
+      ? await queueOrphanedLogos(
+          tx,
+          brandingLogoHashes(previous?.branding),
+          team
+        )
+      : [];
+    return { portal, orphaned };
+  });
   if (!portal) {
     return null;
   }
-
-  if (previous && 'branding' in patch) {
-    const newHashes = new Set(brandingLogoHashes(portal.branding));
-    const orphanedHashes = brandingLogoHashes(previous.branding).filter(
-      (hash) => !newHashes.has(hash)
-    );
-    await deleteOrphanedLogos(orphanedHashes, team.id, team.slug);
-  }
+  await deleteFiles(orphaned);
 
   const projectsByPortal = await getLinksOfPortals([portal.id]);
   return { ...portal, projects: projectsByPortal.get(portal.id) ?? [] };
@@ -396,7 +389,7 @@ export async function deletePortal(
     return;
   }
 
-  const prefixes = await db.transaction(async (tx) => {
+  const files = await db.transaction(async (tx) => {
     // Locked first, so a concurrent invitation accept fails cleanly instead of
     // being cascaded away.
     const [locked] = await tx
@@ -448,15 +441,15 @@ export async function deletePortal(
       eq(portalProjects.portal, id)
     );
     await tx.delete(portals).where(eq(portals.id, id));
-    return prefixes;
+    await queueFileDeletions(tx, prefixes);
+    const logos = await queueOrphanedLogos(
+      tx,
+      brandingLogoHashes(portal.branding),
+      team
+    );
+    return [...logos, ...prefixes];
   });
-
-  await deleteOrphanedLogos(
-    brandingLogoHashes(portal.branding),
-    team.id,
-    team.slug
-  );
-  await deleteReportFiles(prefixes);
+  await deleteFiles(files);
 }
 
 // Unique within the portal (-2, -3... on collision).
@@ -656,7 +649,8 @@ export async function removePortalProject(
     )!;
     const found = await lockLinkReportPrefixes(tx, where);
     await tx.delete(portalProjects).where(where);
+    await queueFileDeletions(tx, found);
     return found;
   });
-  await deleteReportFiles(prefixes);
+  await deleteFiles(prefixes);
 }

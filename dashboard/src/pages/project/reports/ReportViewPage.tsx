@@ -304,24 +304,22 @@ export default function ReportViewPage() {
       return;
     }
     await deleteReport(token, teamId, projectSlug, reportId);
-    setDeleteOpen(false);
-    // A deleted report has no snapshot, so refetching isn't logged as a view.
-    await queryClient.invalidateQueries({
+    await navigate({
+      to: '/$teamId/$projectSlug/reports',
+      params: { teamId, projectSlug }
+    });
+    // After leaving, so this page doesn't refetch a report that's gone.
+    queryClient.invalidateQueries({
       queryKey: ['teams', teamId, projectSlug, 'reports']
     });
   }
 
-  const deleted = !!report?.dateDeleted;
   // An export is the view it was asked for; export it again instead.
   const canRegenerate =
-    !!report &&
-    report.kind === 'summary' &&
-    report.status !== 'pending' &&
-    !deleted;
+    !!report && report.kind === 'summary' && report.status !== 'pending';
   const canDelete =
     !!report &&
     report.status !== 'pending' &&
-    !deleted &&
     (myRole === 'owner' || myRole === 'admin');
 
   return (
@@ -411,7 +409,7 @@ export default function ReportViewPage() {
       {deleteOpen && (
         <DeleteModal
           title="Delete this report?"
-          description="This permanently deletes the report, so no one will be able to view or download it. Copies you've already shared can still be checked on the verify page."
+          description="This permanently deletes the report, so no one will be able to view or download it. Copies you've already shared will no longer pass the verify page."
           confirmText="delete"
           onConfirm={handleDelete}
           onClose={() => setDeleteOpen(false)}
@@ -431,17 +429,7 @@ export default function ReportViewPage() {
           />
         ) : (
           <>
-            {deleted && (
-              <p className="rounded-control border border-border bg-bg-elevated px-3 py-2 text-sm text-text-secondary">
-                This report was deleted
-                {report.deletedByName
-                  ? ` by ${report.deletedByName}`
-                  : ''} on {formatInstant(report.dateDeleted!)}. It can no
-                longer be viewed or downloaded, but copies you've already shared
-                can still be checked on the verify page.
-              </p>
-            )}
-            {report.dateFiguresChanged && !deleted && (
+            {report.dateFiguresChanged && (
               <p className="rounded-control bg-warning-muted px-3 py-2 text-sm text-warning">
                 Figures have changed since this report was generated: its
                 period's figures were updated on{' '}
@@ -450,7 +438,7 @@ export default function ReportViewPage() {
                 issued. Regenerate it for the current figures.
               </p>
             )}
-            {report.status === 'complete' && !report.final && !deleted && (
+            {report.status === 'complete' && !report.final && (
               <p className="rounded-control bg-warning-muted px-3 py-2 text-sm text-warning">
                 Provisional: some days’ data was still coming in when this
                 report was generated. Regenerate it later for the final figures.
@@ -470,56 +458,54 @@ export default function ReportViewPage() {
                 variant="banner"
               />
             )}
-            {report.status === 'complete' && report.expired && !deleted && (
+            {report.status === 'complete' && report.expired && (
               <p className="rounded-control border border-border bg-bg-elevated px-3 py-2 text-sm text-text-secondary">
                 This report has expired and can no longer be viewed or
                 downloaded, but copies you've already shared can still be
                 checked on the verify page.
               </p>
             )}
-            {!deleted && (
-              <IssuedFiles
-                pdf={
-                  // An export has no PDF: its CSV is the file.
-                  report.pdfHash
-                    ? {
-                        available: !report.expired,
-                        download: async () => {
-                          const token = await getToken();
-                          if (!token) {
-                            throw new Error('Not authenticated');
-                          }
-                          return getReportDownloadUrl(
-                            token,
-                            teamId,
-                            projectSlug,
-                            reportId
-                          );
+            <IssuedFiles
+              pdf={
+                // An export has no PDF: its CSV is the file.
+                report.pdfHash
+                  ? {
+                      available: !report.expired,
+                      download: async () => {
+                        const token = await getToken();
+                        if (!token) {
+                          throw new Error('Not authenticated');
                         }
+                        return getReportDownloadUrl(
+                          token,
+                          teamId,
+                          projectSlug,
+                          reportId
+                        );
                       }
-                    : undefined
+                    }
+                  : undefined
+              }
+              files={report.files}
+              records={
+                report.snapshot && !isExportSnapshot(report.snapshot)
+                  ? report.snapshot.records
+                  : undefined
+              }
+              download={async (fileId) => {
+                const token = await getToken();
+                if (!token) {
+                  throw new Error('Not authenticated');
                 }
-                files={report.files}
-                records={
-                  report.snapshot && !isExportSnapshot(report.snapshot)
-                    ? report.snapshot.records
-                    : undefined
-                }
-                download={async (fileId) => {
-                  const token = await getToken();
-                  if (!token) {
-                    throw new Error('Not authenticated');
-                  }
-                  return getReportFileDownloadUrl(
-                    token,
-                    teamId,
-                    projectSlug,
-                    reportId,
-                    fileId
-                  );
-                }}
-              />
-            )}
+                return getReportFileDownloadUrl(
+                  token,
+                  teamId,
+                  projectSlug,
+                  reportId,
+                  fileId
+                );
+              }}
+            />
             {report.deliveries.length > 0 && (
               <SentTo deliveries={report.deliveries} />
             )}

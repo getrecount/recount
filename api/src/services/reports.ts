@@ -27,6 +27,7 @@ import {
   projectExceptionLog,
   projectTraceSummaries,
   projects,
+  removeReports,
   reportDeliveries,
   reportFiles,
   reportLabelKind,
@@ -72,9 +73,9 @@ import {
 } from '@/plugins';
 import db from './database';
 import logger from './logger';
-import { deleteReportFiles, reportPrefix } from './reportFiles';
 import { nudgeReportWorker } from './reportWorker';
 import { presigningS3, s3 } from './s3';
+import { deleteFiles } from './storedFiles';
 
 const MAX_TEMPLATES_PER_PROJECT = 25;
 const MAX_TEMPLATE_NAME = 100;
@@ -96,8 +97,6 @@ const nameOf = (u: { firstName: AnyPgColumn; lastName: AnyPgColumn }) =>
     string | null
   >`nullif(trim(concat_ws(' ', ${u.firstName}, ${u.lastName})), '')`;
 const fullName = nameOf(users);
-
-const deleters = alias(users, 'deleters');
 
 const replacements = alias(reports, 'replacements');
 
@@ -841,65 +840,50 @@ async function onTheTeam(
 }
 
 // Soft delete: issued reports keep referencing the template. With
-// `reportsDeletedBy`, each report is deleted as deleteReport does (row and
-// hashes kept). Refused while any is still generating.
+// `deleteReports`, they go too, as in deleteReport. Refused while any is still
+// generating.
 export async function deleteTemplate(
   projectId: string,
   templateId: string,
-  opts: { reportsDeletedBy?: string } = {}
+  opts: { deleteReports?: boolean } = {}
 ) {
-  const toDelete = opts.reportsDeletedBy
-    ? await db
-        .select({ id: reports.id, status: reports.status })
-        .from(reports)
-        .where(
-          and(
-            eq(reports.project, projectId),
-            eq(reports.template, templateId),
-            isNull(reports.dateDeleted)
-          )
+  const files = await db.transaction(async (tx) => {
+    const deleted = await tx
+      .update(reportTemplates)
+      .set({ dateDeleted: new Date() })
+      .where(
+        and(
+          eq(reportTemplates.id, templateId),
+          eq(reportTemplates.project, projectId),
+          isNull(reportTemplates.dateDeleted)
         )
-    : [];
-  if (toDelete.some((r) => r.status === 'pending')) {
-    throw new ApiError(
-      'BadRequest',
-      "A report from this template is still being generated, so its reports can't be deleted yet. Try again in a minute."
-    );
-  }
-
-  const deleted = await db
-    .update(reportTemplates)
-    .set({ dateDeleted: new Date() })
-    .where(
-      and(
-        eq(reportTemplates.id, templateId),
-        eq(reportTemplates.project, projectId),
-        isNull(reportTemplates.dateDeleted)
       )
-    )
-    .returning({ id: reportTemplates.id });
-  if (deleted.length === 0) {
-    throw new ApiError('NotFound', 'Report template not found');
-  }
-  for (const report of toDelete) {
-    try {
-      await deleteReport({
-        projectId,
-        reportId: report.id,
-        userId: opts.reportsDeletedBy!
-      });
-    } catch (err) {
-      // Deleted concurrently; not worth failing the rest over.
-      if (!(err instanceof ApiError)) {
-        throw err;
-      }
-      logger.warn('Left report of deleted template', {
-        reportId: report.id,
-        templateId,
-        err
-      });
+      .returning({ id: reportTemplates.id });
+    if (deleted.length === 0) {
+      throw new ApiError('NotFound', 'Report template not found');
     }
-  }
+    if (!opts.deleteReports) {
+      return [];
+    }
+    const [pending] = await tx
+      .select({ id: reports.id })
+      .from(reports)
+      .where(
+        and(eq(reports.template, templateId), eq(reports.status, 'pending'))
+      )
+      .limit(1);
+    if (pending) {
+      throw new ApiError(
+        'BadRequest',
+        "A report from this template is still being generated, so its reports can't be deleted yet. Try again in a minute."
+      );
+    }
+    return removeReports(
+      tx,
+      and(eq(reports.template, templateId), ne(reports.status, 'pending'))!
+    );
+  });
+  await deleteFiles(files);
 }
 
 export async function requestReport(input: {
@@ -1020,9 +1004,7 @@ const reportColumns = {
   attentionCount: reports.attentionCount,
   errorMessage: reports.errorMessage,
   dateCreated: reports.dateCreated,
-  dateExpires: reports.dateExpires,
-  dateDeleted: reports.dateDeleted,
-  deletedByName: nameOf(deleters)
+  dateExpires: reports.dateExpires
 };
 
 export async function listReports(
@@ -1036,10 +1018,10 @@ export async function listReports(
     .leftJoin(portalProjects, eq(portalProjects.id, reports.portal))
     .leftJoin(portals, eq(portals.id, portalProjects.portal))
     .leftJoin(users, eq(users.id, reports.triggeredBy))
-    .leftJoin(deleters, eq(deleters.id, reports.deletedBy))
     .where(
       and(
         eq(reports.project, projectId),
+        isNull(reports.dateDeleted),
         opts.templateId ? eq(reports.template, opts.templateId) : undefined,
         opts.portal === undefined
           ? undefined
@@ -1064,8 +1046,13 @@ async function getReportRow(projectId: string, reportId: string) {
     .leftJoin(portalProjects, eq(portalProjects.id, reports.portal))
     .leftJoin(portals, eq(portals.id, portalProjects.portal))
     .leftJoin(users, eq(users.id, reports.triggeredBy))
-    .leftJoin(deleters, eq(deleters.id, reports.deletedBy))
-    .where(and(eq(reports.id, reportId), eq(reports.project, projectId)));
+    .where(
+      and(
+        eq(reports.id, reportId),
+        eq(reports.project, projectId),
+        isNull(reports.dateDeleted)
+      )
+    );
   if (!row) {
     throw new ApiError('NotFound', 'Report not found');
   }
@@ -1073,7 +1060,7 @@ async function getReportRow(projectId: string, reportId: string) {
   const expired = !!row.dateExpires && row.dateExpires <= new Date();
   return {
     report: { ...report, expired },
-    files: expired || row.dateDeleted ? null : { snapshotPath, pdfPath }
+    files: expired ? null : { snapshotPath, pdfPath }
   };
 }
 
@@ -1170,8 +1157,8 @@ export async function getReportFileDownloadUrl(input: {
   fileId: string;
 }) {
   const { report, files } = await getReportRow(input.projectId, input.reportId);
-  if (report.dateDeleted || !files) {
-    throw new ApiError('BadRequest', 'This report has expired or was deleted');
+  if (!files) {
+    throw new ApiError('BadRequest', 'This report has expired');
   }
   return signedFileUrl(report.id, input.fileId);
 }
@@ -1182,9 +1169,6 @@ export async function getReportDownloadUrl(input: {
   reportId: string;
 }) {
   const { report, files } = await getReportRow(input.projectId, input.reportId);
-  if (report.dateDeleted) {
-    throw new ApiError('BadRequest', 'This report was deleted');
-  }
   if (report.status !== 'complete') {
     throw new ApiError('BadRequest', 'This report has not been generated yet');
   }
@@ -1419,43 +1403,32 @@ export async function getPortalReportDownloadUrl(input: {
   return signedPdfUrl(report.id, files);
 }
 
-// Files go, but the row and hashes stay, marked deleted, so the verify page
-// can still vouch for it. Refused while generating, since the worker would
-// still finish it. If S3 deletion fails, the purge job retries.
+// Deletes its row, hashes and files, so copies no longer verify. Refused while
+// generating, since the worker would still write its files.
 export async function deleteReport(input: {
   projectId: string;
   reportId: string;
-  userId: string;
 }) {
-  const [deleted] = await db
-    .update(reports)
-    .set({ dateDeleted: new Date(), deletedBy: input.userId })
-    .where(
+  const files = await db.transaction((tx) =>
+    removeReports(
+      tx,
       and(
         eq(reports.id, input.reportId),
         eq(reports.project, input.projectId),
         isNull(reports.dateDeleted),
         ne(reports.status, 'pending')
-      )
+      )!
     )
-    .returning({ id: reports.id });
-  if (!deleted) {
-    const { report } = await getReportRow(input.projectId, input.reportId);
+  );
+  if (files.length === 0) {
+    // Throws if there's no such report.
+    await getReportRow(input.projectId, input.reportId);
     throw new ApiError(
       'BadRequest',
-      report.dateDeleted
-        ? 'This report was already deleted'
-        : "This report is still being generated, so it can't be deleted yet"
+      "This report is still being generated, so it can't be deleted yet"
     );
   }
-  if (
-    await deleteReportFiles([reportPrefix(input.projectId, input.reportId)])
-  ) {
-    await db
-      .update(reports)
-      .set({ snapshotPath: null, pdfPath: null })
-      .where(eq(reports.id, input.reportId));
-  }
+  await deleteFiles(files);
 }
 
 // For delete dialogs: how many reports are retained and when the last expires
@@ -1670,8 +1643,9 @@ export async function setLabel(input: {
 }
 
 // Public verify page: whether a SHA-256 matches a file Recount issued. A match
-// reveals only the report's ID, period, team and generation date. Deleted and
-// expired reports still match. Identical exports can match several reports.
+// reveals only the report's ID, period, team and generation date. Expired
+// reports still match; deleted ones don't. Identical exports can match several
+// reports.
 export async function verifyIssuedFile(hash: string) {
   const columns = {
     id: reports.id,
@@ -1681,8 +1655,7 @@ export async function verifyIssuedFile(hash: string) {
     timezone: reports.timezone,
     teamName: teams.name,
     dateCreated: reports.dateCreated,
-    dateExpires: reports.dateExpires,
-    dateDeleted: reports.dateDeleted
+    dateExpires: reports.dateExpires
   };
   const withExpiry = <T extends { dateExpires: Date | null }>(row: T) => ({
     ...row,
@@ -1693,7 +1666,13 @@ export async function verifyIssuedFile(hash: string) {
     .from(reports)
     .innerJoin(projects, eq(projects.id, reports.project))
     .innerJoin(teams, eq(teams.id, projects.team))
-    .where(and(eq(reports.pdfHash, hash), eq(reports.status, 'complete')));
+    .where(
+      and(
+        eq(reports.pdfHash, hash),
+        eq(reports.status, 'complete'),
+        isNull(reports.dateDeleted)
+      )
+    );
   if (pdf) {
     return {
       match: true as const,
@@ -1708,7 +1687,13 @@ export async function verifyIssuedFile(hash: string) {
     .innerJoin(reports, eq(reports.id, reportFiles.report))
     .innerJoin(projects, eq(projects.id, reports.project))
     .innerJoin(teams, eq(teams.id, projects.team))
-    .where(and(eq(reportFiles.sha256, hash), eq(reports.status, 'complete')))
+    .where(
+      and(
+        eq(reportFiles.sha256, hash),
+        eq(reports.status, 'complete'),
+        isNull(reports.dateDeleted)
+      )
+    )
     .orderBy(desc(reports.dateCreated))
     .limit(20);
   if (issued.length === 0) {

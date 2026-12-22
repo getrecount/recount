@@ -12,6 +12,7 @@ import {
   CreateMultipartUploadCommand,
   DeleteObjectsCommand,
   GetObjectCommand,
+  ListObjectsV2Command,
   PutObjectCommand,
   UploadPartCommand
 } from '@aws-sdk/client-s3';
@@ -419,6 +420,14 @@ export class MemoryS3 {
     if (command instanceof AbortMultipartUploadCommand) {
       this.uploads.delete(command.input.UploadId!);
       return {} as never;
+    }
+    if (command instanceof ListObjectsV2Command) {
+      const { Prefix = '' } = command.input;
+      return {
+        Contents: [...this.objects.keys()]
+          .filter((Key) => Key.startsWith(Prefix))
+          .map((Key) => ({ Key }))
+      } as never;
     }
     if (command instanceof DeleteObjectsCommand) {
       const keys = (command.input.Delete?.Objects ?? []).map((o) => o.Key!);

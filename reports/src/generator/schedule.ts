@@ -8,6 +8,7 @@ import { and, eq, isNotNull, isNull } from 'drizzle-orm';
 import {
   projects,
   teamHasFeature,
+  reportScheduleSkips,
   reportTemplateVersions,
   reportTemplates,
   reports,
@@ -141,6 +142,23 @@ async function queueTemplate(
     )
     .limit(1);
   if (existing) {
+    return 0;
+  }
+  // Checked second: a delete replaces the report with a skip in one go.
+  const [skipped] = await db
+    .select({ id: reportScheduleSkips.id })
+    .from(reportScheduleSkips)
+    .where(
+      and(
+        eq(reportScheduleSkips.template, template.id),
+        eq(reportScheduleSkips.periodStart, period.start),
+        template.portal === null
+          ? isNull(reportScheduleSkips.portal)
+          : eq(reportScheduleSkips.portal, template.portal)
+      )
+    )
+    .limit(1);
+  if (skipped) {
     return 0;
   }
 

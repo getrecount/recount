@@ -6,7 +6,6 @@ import PortalBrandMark from '@/components/PortalBrandMark';
 import { Wordmark } from '@/components/Logo';
 import PoweredByRecount from '@/components/portal/PoweredByRecount';
 import { buildPortalBrandingStyle } from '@/contexts/PortalBrandingContext';
-import { usePortalTypeface } from '@/hooks/usePortalTypeface';
 import { getPublicPortalBranding } from '@/api/projects';
 import { getPortalTeamSlug } from '@/config';
 
@@ -22,7 +21,6 @@ export default function PortalBrandShell({
   pageName: string;
   children: (look: { accent: string | null | undefined }) => React.ReactNode;
 }) {
-  usePortalTypeface(!!portalSlug);
   const teamSlug = getPortalTeamSlug();
 
   const brandingQuery = useQuery({

@@ -76,8 +76,6 @@ const report: ReportDetail = {
   errorMessage: null,
   dateCreated: '2026-10-01T02:00:00.000Z',
   dateExpires: null,
-  dateDeleted: null,
-  deletedByName: null,
   expired: false,
   snapshot: null,
   files: [],
@@ -207,29 +205,18 @@ describe('ReportViewPage', () => {
         'rep-1'
       )
     );
+    // The page it was on is gone.
+    await vi.waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith(
+        expect.objectContaining({ to: '/$teamId/$projectSlug/reports' })
+      )
+    );
   });
 
   it('offers delete to admins only', async () => {
     team.myRole = 'member';
     renderPage();
     expect(await screen.findByText('Regenerate')).toBeInTheDocument();
-    expect(screen.queryByText('Delete')).not.toBeInTheDocument();
-  });
-
-  it('offers neither for a deleted report, and says who deleted it', async () => {
-    vi.mocked(getReport).mockResolvedValue({
-      ...report,
-      dateDeleted: '2026-10-20T09:00:00.000Z',
-      deletedByName: 'Ada Lovelace'
-    });
-    renderPage();
-    expect(
-      await screen.findByText(/deleted by Ada Lovelace/)
-    ).toBeInTheDocument();
-    expect(screen.queryByText('Regenerate')).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: /^Download/ })
-    ).not.toBeInTheDocument();
     expect(screen.queryByText('Delete')).not.toBeInTheDocument();
   });
 

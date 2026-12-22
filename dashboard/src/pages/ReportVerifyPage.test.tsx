@@ -34,7 +34,6 @@ describe('ReportVerifyPage', () => {
         teamName: 'Northwind Automation',
         dateCreated: '2026-10-01T02:00:00.000Z',
         dateExpires: null,
-        dateDeleted: null,
         expired: false
       }
     });
@@ -51,31 +50,6 @@ describe('ReportVerifyPage', () => {
     expect(screen.getByText('1 October 2026')).toBeInTheDocument();
   });
 
-  it('still vouches for a report its team has deleted', async () => {
-    mockVerify.mockResolvedValue({
-      match: true,
-      report: {
-        id: '9d2e6f1a-3b4c-4d5e-8f6a-7b8c9d0e1f2a',
-        periodStart: '2026-09-01',
-        periodEnd: '2026-09-30',
-        timezone: 'UTC',
-        teamName: 'Northwind Automation',
-        dateCreated: '2026-10-01T02:00:00.000Z',
-        dateExpires: '2027-10-01T02:00:00.000Z',
-        dateDeleted: '2026-10-20T09:00:00.000Z',
-        expired: false
-      }
-    });
-    render(<ReportVerifyPage />);
-    choose('abc');
-    expect(await screen.findByText('Genuine')).toBeInTheDocument();
-    expect(screen.getByText('Deleted')).toBeInTheDocument();
-    expect(screen.getByText('20 October 2026')).toBeInTheDocument();
-    expect(
-      screen.getByText(/has since deleted their copy/)
-    ).toBeInTheDocument();
-  });
-
   it('vouches for a CSV issued with reports, saying how many issued it', async () => {
     const issued = {
       id: '9d2e6f1a-3b4c-4d5e-8f6a-7b8c9d0e1f2a',
@@ -85,7 +59,6 @@ describe('ReportVerifyPage', () => {
       teamName: 'Northwind Automation',
       dateCreated: '2026-10-01T02:00:00.000Z',
       dateExpires: null,
-      dateDeleted: null,
       expired: false
     };
     mockVerify.mockResolvedValue({

@@ -30,6 +30,7 @@ import {
   purgeExpiredRecords
 } from './records';
 import { purgeExpiredArchive, rewriteErasedBundles } from './archive';
+import { removeMarkedReports, runPendingDeletions } from './deletions';
 import { deleteObjects } from './objects';
 
 // Expired traces wait until their days are final (and archived, if the project
@@ -51,9 +52,9 @@ const RUN_BUDGET_MS = 4 * 60_000;
 // Two files per report; S3 deletes at most 1,000 keys a request.
 const REPORT_BATCH = 500;
 
-// Expired (and deleted) reports lose their files but keep rows and hashes, so
-// the verify page can still vouch for a file. A failed S3 delete keeps the
-// paths for the next run. Returns how many lost their snapshot or PDF.
+// Expired reports lose their files but keep rows and hashes, so the verify page
+// can still vouch for a file. A failed S3 delete keeps the paths for the next
+// run. Returns how many lost their snapshot or PDF.
 export async function purgeExpiredReports(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   db: PgDatabase<any, any, any>,
@@ -86,10 +87,7 @@ async function purgeExpiredSnapshots(
       .from(reports)
       .where(
         and(
-          or(
-            lt(reports.dateExpires, new Date()),
-            isNotNull(reports.dateDeleted)
-          ),
+          lt(reports.dateExpires, new Date()),
           or(isNotNull(reports.snapshotPath), isNotNull(reports.pdfPath))
         )
       )
@@ -137,13 +135,7 @@ export async function purgeExpiredReportFiles(
       .from(reportFiles)
       .innerJoin(reports, eq(reports.id, reportFiles.report))
       .where(
-        and(
-          isNotNull(reportFiles.path),
-          or(
-            lt(reports.dateExpires, new Date()),
-            isNotNull(reports.dateDeleted)
-          )
-        )
+        and(isNotNull(reportFiles.path), lt(reports.dateExpires, new Date()))
       )
       .limit(1000);
     if (files.length === 0) {
@@ -253,6 +245,7 @@ export async function runPurge(db: NodePgDatabase<any>) {
   let expiredReports = 0;
   let expiredArchive = 0;
   let rewrittenBundles = 0;
+  let deletedPaths = 0;
   const bucket = process.env.ASSETS_BUCKET;
   if (bucket) {
     const s3 = createS3Client();
@@ -261,6 +254,12 @@ export async function runPurge(db: NodePgDatabase<any>) {
       rewrittenBundles = await rewriteErasedBundles(db, s3, bucket, deadline);
     } catch (err) {
       problems.push(`Couldn't rewrite archive bundles: ${err}`);
+    }
+    try {
+      await removeMarkedReports(db);
+      deletedPaths = await runPendingDeletions(db, s3, bucket, within(90_000));
+    } catch (err) {
+      problems.push(`Couldn't finish pending deletions: ${err}`);
     }
     try {
       expiredReports = await purgeExpiredReports(db, s3, bucket, deadline);
@@ -283,7 +282,8 @@ export async function runPurge(db: NodePgDatabase<any>) {
       `${deletedExceptions.rowCount ?? 0} exception-log rows, ${deletedRecords} records, ` +
       `${droppedPartitions.length} record partitions, ${deletedSets.records} records of ` +
       `${deletedSets.sets} deleted record sets, files of ${expiredReports} expired reports, ` +
-      `${expiredArchive} archived traces, ${rewrittenBundles} archive bundles rewritten`
+      `${expiredArchive} archived traces, ${rewrittenBundles} archive bundles rewritten, ` +
+      `${deletedPaths} pending deletions finished`
   );
   if (problems.length > 0) {
     throw new Error(problems.join('; '));

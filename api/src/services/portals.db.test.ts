@@ -7,17 +7,8 @@ import { entitlementsFor } from '@/test/entitlementsFor';
 vi.mock('./database', async () =>
   (await import('@/test/database')).mockDatabase()
 );
-const mockDeleteBrandingAsset = vi.hoisted(() =>
-  vi.fn(async (_: { teamSlug: string; hash: string }) => undefined)
-);
-vi.mock('./s3', () => ({ deleteBrandingAsset: mockDeleteBrandingAsset }));
-const mockDeleteReportFiles = vi.hoisted(() =>
-  vi.fn(async (_: string[]) => true)
-);
-vi.mock('./reportFiles', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./reportFiles')>()),
-  deleteReportFiles: mockDeleteReportFiles
-}));
+const deleteFiles = vi.hoisted(() => vi.fn(async (_: string[]) => undefined));
+vi.mock('./storedFiles', () => ({ deleteFiles }));
 
 const { default: db } = await import('./database');
 const {
@@ -34,6 +25,9 @@ const { countPortalMembersForTeam } = await import('./portalMembers');
 const { acceptProjectInvitation, createProjectInvitation } =
   await import('./projectInvitations');
 
+const queuedDeletions = async () =>
+  (await db.select().from(schema.pendingDeletions)).map((d) => d.path);
+
 let seq = 0;
 let owner: string;
 
@@ -45,8 +39,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-  mockDeleteBrandingAsset.mockClear();
-  mockDeleteReportFiles.mockClear();
+  deleteFiles.mockClear();
 });
 
 async function seedTeam(plan: 'none' | 'most' | 'all' = 'all') {
@@ -301,7 +294,7 @@ describe("a portal's projects", () => {
     await removePortalProject(a.id, portal.id, team.id);
     expect(await linkOf(a.id)).toBeUndefined();
     expect(await linkOf(b.id)).toBeDefined();
-    expect(mockDeleteReportFiles).toHaveBeenCalledWith([
+    expect(deleteFiles).toHaveBeenCalledWith([
       `reports/${a.project}/${report.id}/`
     ]);
   });
@@ -321,12 +314,11 @@ describe('updatePortal', () => {
       branding: { logo: 'shared' }
     });
     await updatePortal(first.id, team, { branding: { logo: 'own' } });
-    expect(mockDeleteBrandingAsset).not.toHaveBeenCalled();
+    expect(deleteFiles).toHaveBeenLastCalledWith([]);
     await updatePortal(first.id, team, { branding: null });
-    expect(mockDeleteBrandingAsset).toHaveBeenCalledWith({
-      teamSlug: team.slug,
-      hash: 'own'
-    });
+    const logo = `branding/${team.slug}/_portals/own.png`;
+    expect(deleteFiles).toHaveBeenLastCalledWith([logo]);
+    expect(await queuedDeletions()).toContain(logo);
   });
 
   test("leaves another team's portal alone", async () => {
@@ -378,18 +370,6 @@ describe('deletePortal', () => {
     expect(await getTeamPortalBySlug(team.slug, 'acme')).toBeNull();
   });
 
-  test("doesn't fail when its logo can't be deleted", async () => {
-    const team = await seedTeam();
-    const portal = await createPortal({
-      teamId: team.id,
-      name: 'Acme',
-      branding: { logo: 'abc' }
-    });
-    mockDeleteBrandingAsset.mockRejectedValueOnce(new Error('s3 down'));
-    await expect(deletePortal(portal.id, team)).resolves.toBeUndefined();
-    expect(await getTeamPortalBySlug(team.slug, 'acme')).toBeNull();
-  });
-
   test('takes its projects and logo with it, but not the projects themselves', async () => {
     const team = await seedTeam();
     const project = await seedProject(team.id);
@@ -408,10 +388,9 @@ describe('deletePortal', () => {
         where: eq(schema.projects.id, project.id)
       })
     ).toBeDefined();
-    expect(mockDeleteBrandingAsset).toHaveBeenCalledWith({
-      teamSlug: team.slug,
-      hash: 'abc'
-    });
+    const logo = `branding/${team.slug}/_portals/abc.png`;
+    expect(deleteFiles).toHaveBeenLastCalledWith([logo]);
+    expect(await queuedDeletions()).toContain(logo);
   });
 });
 
