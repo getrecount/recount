@@ -58,6 +58,12 @@ Recount can be extended with plugins, for the API and the dashboard: see [docs/p
 
 ## Licence
 
-Recount is source available under the [Functional Source License, Version 1.1, ALv2 Future License](LICENSE.md) (FSL-1.1-ALv2). You can use, change and self-host it for anything except offering a product or service that competes with Recount. Two years after each version is released, it also becomes available under the Apache License 2.0.
+Recount is source available under the [Functional Source License, Version 1.1, ALv2 Future License](LICENSE.md) (FSL-1.1-ALv2). You can use, change and self-host it for anything except a Competing Use, which the licence defines. Two years after each version is released, it also becomes available under the Apache License 2.0.
+
+**Can I give my clients access to portals?** Yes. You can self-host Recount and give your clients or customers access to it through client portals or the Portal API, including as part of a paid product or service. Refactor Labs Pty Ltd grants this as an [additional permission](LICENSE-EXCEPTIONS.md), and doesn't consider it a Competing Use.
+
+**What can't I do?** Offer Recount itself to others as a commercial product or service. For example, you can't sell a hosted version of Recount, or one under another name, where customers sign up to record and view traces from their own software. The same goes for a commercial product built from Recount's code that does substantially the same thing.
+
+This is a summary; the [licence](LICENSE.md) and [additional permissions](LICENSE-EXCEPTIONS.md) are what apply.
 
 The SDKs are MIT licensed.

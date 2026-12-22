@@ -35,4 +35,4 @@ fix(api): refuse an empty trace name at ingest
 feat(api, dashboard): let a portal hide its span counts
 ```
 
-By contributing, you agree to license your contribution under the repository's [licence](LICENSE.md), and to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+By contributing, you agree to license your contribution under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), and that Refactor Labs Pty Ltd may distribute it under the repository's [licence](LICENSE.md) or any other terms. You also agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
