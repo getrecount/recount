@@ -18,7 +18,7 @@ finish() {
 }
 trap finish EXIT
 
-key=$(openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 2>/dev/null | awk '{printf "%s\\n", $0}')
+key=$(openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 2>/dev/null | awk '{printf "%s\\n", $0}')
 # The last value given for a setting wins.
 cat .env.example - > "$env_file" <<EOF
 POSTGRES_PASSWORD=$(openssl rand -hex 24)

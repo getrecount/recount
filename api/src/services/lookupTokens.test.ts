@@ -81,7 +81,7 @@ async function checks(token: string): Promise<boolean> {
   return verify('sha256', signed, key, signature);
 }
 
-const rsa = () => generateKeyPairSync('rsa', { modulusLength: 2048 });
+const rsa = () => generateKeyPairSync('rsa', { modulusLength: 3072 });
 
 beforeEach(() => {
   resetLookupSigners();

@@ -116,7 +116,7 @@ async function loadSigners(): Promise<Signer[]> {
     throw new LookupSigningUnavailable();
   }
   return [
-    localSigner(generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey)
+    localSigner(generateKeyPairSync('rsa', { modulusLength: 3072 }).privateKey)
   ];
 }
 
