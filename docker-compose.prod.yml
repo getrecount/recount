@@ -50,7 +50,7 @@ services:
   # Only Recount's key can use it, except portal logos (branding/), which are
   # public.
   seaweedfs:
-    image: chrislusf/seaweedfs:4.58
+    image: chrislusf/seaweedfs:4.59
     restart: unless-stopped
     environment:
       S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?}
