@@ -16,16 +16,16 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@aws-sdk/client-lambda": "^3.1180.0",
-    "@aws-sdk/client-s3": "^3.1180.0",
-    "@aws-sdk/client-sqs": "^3.1180.0",
-    "nodemailer": "^10.6.7",
-    "resend": "^6.17.1"
+    "@aws-sdk/client-lambda": "^3.1195.0",
+    "@aws-sdk/client-s3": "^3.1195.0",
+    "@aws-sdk/client-sqs": "^3.1195.0",
+    "nodemailer": "^10.6.10",
+    "resend": "^6.50.1"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.5.8",
+    "@electric-sql/pglite": "^0.6.4",
     "@types/node": "^26.0.0",
-    "drizzle-orm": "^0.45.2",
+    "drizzle-orm": "^0.45.4",
     "typescript": "^6.0.3",
     "vitest": "^4.1.12"
   }
