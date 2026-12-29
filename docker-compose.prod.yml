@@ -73,7 +73,7 @@ services:
 
   # Makes the bucket and makes branding/ public. Runs once.
   s3-init:
-    image: amazon/aws-cli:2.44.5
+    image: amazon/aws-cli:2.44.6
     depends_on:
       - seaweedfs
     environment:
