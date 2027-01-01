@@ -2,7 +2,6 @@ import * as Sentry from '@sentry/node';
 import express, { type Request, type Response } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
-import { ZodError } from 'zod';
 
 import ApiError from '@/ApiError';
 import logger from '@/services/logger';
@@ -196,11 +195,6 @@ app.use(/(.*)/, (_req, _res, next) => {
   next(new ApiError('NotFound', 'Not found'));
 });
 
-Sentry.setupExpressErrorHandler(app, {
-  shouldHandleError(error) {
-    return !(error instanceof ApiError) && !(error instanceof ZodError);
-  }
-});
 app.use(errorResponse);
 
 const server = app.listen(PORT, () =>

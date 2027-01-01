@@ -1,4 +1,7 @@
 import * as Sentry from '@sentry/node';
+import { ZodError } from 'zod';
+
+import ApiError from './ApiError';
 
 // Loaded with `--import`: under ESM, Sentry must be set up before Express and
 // http load to instrument them.
@@ -11,8 +14,36 @@ const SECRET_HEADERS = new Set([
   'x-origin-verify'
 ]);
 
+function scrubUrl(url: string): string {
+  return url.split('?')[0].replace(/\/token\/[^/]+/, '/token/[redacted]');
+}
+
+const HEADER_ATTRIBUTE = 'http.request.header.';
+
+// Traces repeat the request in their attributes.
+function scrubAttributes(data: Record<string, unknown>): void {
+  for (const [key, value] of Object.entries(data)) {
+    if (
+      key === 'url.query' ||
+      (key.startsWith(HEADER_ATTRIBUTE) &&
+        SECRET_HEADERS.has(key.slice(HEADER_ATTRIBUTE.length).toLowerCase()))
+    ) {
+      delete data[key];
+    } else if (
+      (key === 'url.full' || key === 'url.path') &&
+      typeof value === 'string'
+    ) {
+      data[key] = scrubUrl(value);
+    }
+  }
+}
+
 // Removes secret headers, cookies, the query string and path tokens.
 export function scrubRequest<T extends Sentry.Event>(event: T): T {
+  const attributes = event.contexts?.trace?.data;
+  if (attributes) {
+    scrubAttributes(attributes);
+  }
   const request = event.request;
   if (!request) {
     return event;
@@ -27,9 +58,7 @@ export function scrubRequest<T extends Sentry.Event>(event: T): T {
   delete request.cookies;
   delete request.query_string;
   if (request.url) {
-    request.url = request.url
-      .split('?')[0]
-      .replace(/\/token\/[^/]+/, '/token/[redacted]');
+    request.url = scrubUrl(request.url);
   }
   return event;
 }
@@ -47,18 +76,28 @@ export type SamplingContext = Parameters<
 >[0];
 
 export function tracesSampler(context: SamplingContext): number {
-  const target = context.attributes?.['http.target'];
-  if (typeof target === 'string' && UNTRACED_PATHS.has(target.split('?')[0])) {
+  const path = context.attributes?.['url.path'];
+  if (typeof path === 'string' && UNTRACED_PATHS.has(path)) {
     return 0;
   }
   return TRACES_SAMPLE_RATE;
+}
+
+// Errors the API answers with a 4xx on purpose aren't worth reporting.
+export function shouldReportError(error: Error): boolean {
+  return !(error instanceof ApiError) && !(error instanceof ZodError);
 }
 
 Sentry.init({
   dsn: process.env.SENTRY_DSN,
   environment: process.env.NODE_ENV ?? 'development',
   enabled: process.env.NODE_ENV === 'production',
+  integrations: [
+    Sentry.expressIntegration({ shouldHandleError: shouldReportError })
+  ],
   tracesSampler,
+  // Streamed traces, the default, skip beforeSendTransaction and its scrubbing.
+  traceLifecycle: 'static',
   debug: process.env.NODE_ENV !== 'production',
   beforeSend: scrubRequest,
   beforeSendTransaction: scrubRequest

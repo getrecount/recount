@@ -82,7 +82,7 @@ beforeAll(async () => {
         project,
         name: 'invoice-extract',
         environment: 'production',
-        dateExpires: new Date('2027-01-01T00:00:00Z'),
+        dateExpires: new Date('2999-01-01T00:00:00Z'),
         ...values
       })
       .returning({ id: traces.id });
@@ -446,7 +446,7 @@ describe('portal rollups', () => {
           metadata,
           durationMs,
           dateCreated: new Date('2026-09-30T10:00:00Z'),
-          dateExpires: new Date('2027-01-01T00:00:00Z')
+          dateExpires: new Date('2999-01-01T00:00:00Z')
         })
         .returning({ id: traces.id });
       for (const [order, span] of spanRows.entries()) {
@@ -698,7 +698,7 @@ describe('re-rolling a day', () => {
       metadata: { customer },
       durationMs: 100,
       dateCreated: new Date(at),
-      dateExpires: new Date('2027-01-01T00:00:00Z')
+      dateExpires: new Date('2999-01-01T00:00:00Z')
     });
 
   async function flagged() {
