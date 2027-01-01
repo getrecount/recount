@@ -23,7 +23,7 @@
     "@aws-sdk/s3-request-presigner": "^3.1180.0",
     "@modelcontextprotocol/sdk": "^1.30.0",
     "@react-email/render": "^2.1.0",
-    "@sentry/node": "^10.55.0",
+    "@sentry/node": "^11.29.0",
     "calc": "workspace:*",
     "chalk": "^5.6.2",
     "cors": "^2.8.6",
