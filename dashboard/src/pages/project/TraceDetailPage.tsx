@@ -492,7 +492,7 @@ export default function TraceDetailPage({
   // header: split mode needs a bounded height to divide.
   return (
     <div
-      className={`flex flex-col ${isPortalContext ? 'h-[calc(100dvh-3.5rem)] lg:h-dvh' : 'h-[calc(100vh-3.5rem)]'}`}
+      className={`flex flex-col ${isPortalContext ? 'h-[calc(100dvh-3.5rem)] lg:h-dvh' : 'h-full'}`}
     >
       {header}
       <div
@@ -507,8 +507,10 @@ export default function TraceDetailPage({
             {sidebarContent}
           </div>
         )}
+        {/* relative: otherwise sr-only text in a long table, being absolutely
+            positioned, escapes the pane and makes the whole page scroll. */}
         <div
-          className={`min-w-0 flex-1 overflow-y-auto ${isPortalContext ? '' : '[--pane-bg:color-mix(in_srgb,var(--color-bg-base)_70%,transparent)]'}`}
+          className={`relative min-w-0 flex-1 overflow-y-auto ${isPortalContext ? '' : '[--pane-bg:color-mix(in_srgb,var(--color-bg-base)_70%,transparent)]'}`}
         >
           {mainContent}
         </div>

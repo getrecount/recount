@@ -250,7 +250,8 @@ export function SpanDetailPanel({
 
   return (
     <div ref={containerRef} className="flex h-full flex-col overflow-hidden">
-      <div className="overflow-y-auto" style={{ flex: splitRatio }}>
+      {/* relative, so each pane clips absolutely positioned content. */}
+      <div className="relative overflow-y-auto" style={{ flex: splitRatio }}>
         <PaneContent
           paneState={pane1State}
           childrenMap={childrenMap}
@@ -273,7 +274,10 @@ export function SpanDetailPanel({
           setSplitRatio(Math.min(0.85, Math.max(0.15, ratio)));
         }}
       />
-      <div className="overflow-y-auto" style={{ flex: 1 - splitRatio }}>
+      <div
+        className="relative overflow-y-auto"
+        style={{ flex: 1 - splitRatio }}
+      >
         <PaneContent
           paneState={pane2State}
           childrenMap={childrenMap}
