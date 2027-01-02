@@ -41,7 +41,7 @@ export default function NoTeamsPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-bg-base px-8">
+    <div className="flex min-h-full flex-col items-center justify-center bg-bg-base px-8">
       <div className="w-full max-w-xl">
         <div className="mb-8 text-center">
           <h1 className="mb-2 text-2xl font-semibold text-text-primary">

@@ -14,6 +14,8 @@ Changes to Recount: the API, dashboard, database and report generator. The forma
 ### Fixed
 
 - Opening a link into another of your teams switches the sidebar to that team.
+- The trace page no longer scrolls out of view when a step has a long table with yes/no columns. The same is fixed for a record's trace.
+- The welcome page, shown before you have a team, no longer scrolls when it fits the window.
 
 ### Security
 
