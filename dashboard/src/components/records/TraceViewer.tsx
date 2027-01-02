@@ -47,7 +47,8 @@ export default function TraceViewer({
           isPortalUser={portal}
         />
       </div>
-      <div className="min-w-0 overflow-y-auto">
+      {/* relative, so the pane clips absolutely positioned content. */}
+      <div className="relative min-w-0 overflow-y-auto">
         <SpanDetailPanel
           selectedId={selectedId}
           selectedSpan={selectedSpan}
