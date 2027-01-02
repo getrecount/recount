@@ -2,6 +2,8 @@ import * as Sentry from '@sentry/node';
 import { ZodError } from 'zod';
 
 import ApiError from './ApiError';
+import requestErrorStatus from './utils/requestErrorStatus';
+import scrubUrl from './utils/scrubUrl';
 
 // Loaded with `--import`: under ESM, Sentry must be set up before Express and
 // http load to instrument them.
@@ -13,10 +15,6 @@ const SECRET_HEADERS = new Set([
   'x-api-key',
   'x-origin-verify'
 ]);
-
-function scrubUrl(url: string): string {
-  return url.split('?')[0].replace(/\/token\/[^/]+/, '/token/[redacted]');
-}
 
 const HEADER_ATTRIBUTE = 'http.request.header.';
 
@@ -38,7 +36,8 @@ function scrubAttributes(data: Record<string, unknown>): void {
   }
 }
 
-// Removes secret headers, cookies, the query string and path tokens.
+// Removes the body, which can be a customer's trace, along with secret headers,
+// cookies, the query string and path tokens.
 export function scrubRequest<T extends Sentry.Event>(event: T): T {
   const attributes = event.contexts?.trace?.data;
   if (attributes) {
@@ -55,6 +54,7 @@ export function scrubRequest<T extends Sentry.Event>(event: T): T {
       )
     );
   }
+  delete request.data;
   delete request.cookies;
   delete request.query_string;
   if (request.url) {
@@ -85,7 +85,11 @@ export function tracesSampler(context: SamplingContext): number {
 
 // Errors the API answers with a 4xx on purpose aren't worth reporting.
 export function shouldReportError(error: Error): boolean {
-  return !(error instanceof ApiError) && !(error instanceof ZodError);
+  return (
+    !(error instanceof ApiError) &&
+    !(error instanceof ZodError) &&
+    requestErrorStatus(error) === null
+  );
 }
 
 Sentry.init({
@@ -98,7 +102,6 @@ Sentry.init({
   tracesSampler,
   // Streamed traces, the default, skip beforeSendTransaction and its scrubbing.
   traceLifecycle: 'static',
-  debug: process.env.NODE_ENV !== 'production',
   beforeSend: scrubRequest,
   beforeSendTransaction: scrubRequest
 });

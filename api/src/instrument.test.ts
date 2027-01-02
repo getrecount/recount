@@ -11,11 +11,12 @@ import {
 } from './instrument';
 
 describe('scrubRequest', () => {
-  test('removes credentials from the request', () => {
+  test('removes credentials and the body from the request', () => {
     const event = scrubRequest({
       request: {
         url: 'https://api.example.com/invitations/token/s3cr3t/accept?ref=x',
         query_string: 'ref=x',
+        data: '{"name":"s3cr3t"}',
         cookies: { __session: 'jwt' },
         headers: {
           Authorization: 'Bearer jwt',
@@ -89,5 +90,16 @@ describe('shouldReportError', () => {
       false
     );
     expect(shouldReportError(new ZodError([]))).toBe(false);
+    expect(
+      shouldReportError(
+        Object.assign(new Error('too big'), { type: 'entity.too.large' })
+      )
+    ).toBe(false);
+  });
+
+  test('reports a 4xx from another service, which is our mistake', () => {
+    expect(
+      shouldReportError(Object.assign(new Error('Forbidden'), { status: 403 }))
+    ).toBe(true);
   });
 });

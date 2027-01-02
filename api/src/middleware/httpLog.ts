@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 
 import logger from '@/services/logger';
+import scrubUrl from '@/utils/scrubUrl';
 
 type MatchedRoute = { path: string };
 
@@ -32,9 +33,10 @@ function routePattern(req: Request, route: MatchedRoute): string {
   return segments.join('/') + route.path;
 }
 
-// Strips the query string (can carry tokens) and secret params.
+// Strips the query string and secret params. scrubUrl alone covers the core's
+// routes, even when none matched; the params cover plugins'.
 function loggedPath(req: Request, secrets: Set<string>): string {
-  const path = req.originalUrl.split('?')[0];
+  const path = scrubUrl(req.originalUrl);
   if (secrets.size === 0) {
     return path;
   }

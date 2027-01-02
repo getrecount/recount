@@ -183,4 +183,15 @@ describe('httpLog', () => {
       route: '/invitations/token/:token'
     });
   });
+
+  test('keeps them out when escaped, and when the URL is malformed', async () => {
+    const logs = await requestThroughApp([
+      '/invitations/token/%733cr3t-invite',
+      '/invitations/token/s3cr3t-invite%zz'
+    ]);
+    expect(logs.map((log) => log.path)).toEqual([
+      '/invitations/token/[redacted]',
+      '/invitations/token/[redacted]'
+    ]);
+  });
 });
