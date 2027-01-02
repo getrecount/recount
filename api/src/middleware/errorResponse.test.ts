@@ -1,4 +1,12 @@
-import { beforeEach, describe, expect, vi, test, type Mock } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  vi,
+  test,
+  type Mock
+} from 'vitest';
 import { z } from 'zod';
 import type { NextFunction, Request, Response } from 'express';
 
@@ -8,6 +16,7 @@ vi.mock('@/services/ingestQueue', () => ({
   enqueueIngestMessage: mockEnqueueIngestMessage
 }));
 
+const { default: logger } = await import('@/services/logger');
 const { default: errorResponse } = await import('./errorResponse');
 
 describe('errorResponse', () => {
@@ -18,12 +27,16 @@ describe('errorResponse', () => {
   beforeEach(() => {
     mockEnqueueIngestMessage.mockClear();
     mockEnqueueIngestMessage.mockResolvedValue(undefined);
-    req = {};
+    req = { originalUrl: '/ingest' };
     res = {
       status: vi.fn(() => res as Response),
       send: vi.fn()
     };
     next = vi.fn();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   test('responds with a bad request error if a ZodError is passed in', () => {
@@ -77,6 +90,22 @@ describe('errorResponse', () => {
       next as unknown as NextFunction
     );
     expect(res.status).toHaveBeenCalledWith(413);
+  });
+
+  // The body is read before the route is matched, so nothing else has redacted it.
+  test('keeps tokens out of the log for a 413', () => {
+    const warn = vi.spyOn(logger, 'warn').mockReturnValue(logger);
+    req.originalUrl = '/invitations/token/s3cr3t-invite/accept?key=s3cr3t-key';
+    errorResponse(
+      Object.assign(new Error('too big'), { status: 413 }),
+      req as Request,
+      res as Response,
+      next as unknown as NextFunction
+    );
+    expect(warn).toHaveBeenCalledWith(
+      'Rejected oversized request body',
+      expect.objectContaining({ path: '/invitations/token/[redacted]/accept' })
+    );
   });
 
   test('records an ingest failure for a 413 on a request with a known project', async () => {

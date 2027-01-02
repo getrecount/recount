@@ -17,6 +17,7 @@ Changes to Recount: the API, dashboard, database and report generator. The forma
 
 ### Security
 
+- When a request body is too large, the API no longer logs the URL's query string or invitation token.
 - New lookup signing keys are RSA 3072 rather than 2048. If you self-host, existing keys keep working, but we recommend replacing yours: generate a new `LOOKUP_SIGNING_PRIVATE_KEY` with the command in `.env.example`, then run `docker compose -f docker-compose.prod.yml up -d` again (a plain restart keeps the old key).
 
 ## 1.0.0 - 2026-12-23

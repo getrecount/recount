@@ -4,6 +4,7 @@ import { ZodError } from 'zod';
 import ApiError from '@/ApiError';
 import logger from '@/services/logger';
 import { enqueueIngestMessage } from '@/services/ingestQueue';
+import scrubUrl from '@/utils/scrubUrl';
 
 // body-parser throws this rather than an ApiError (as does checkQuota), so
 // it needs its own check to avoid a 500.
@@ -44,7 +45,7 @@ export default function errorResponse(
       });
     }
     logger.warn('Rejected oversized request body', {
-      path: req.originalUrl,
+      path: scrubUrl(req.originalUrl),
       project: req.recountProject?.id
     });
     res.status(413).send({

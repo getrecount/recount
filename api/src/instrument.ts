@@ -2,6 +2,7 @@ import * as Sentry from '@sentry/node';
 import { ZodError } from 'zod';
 
 import ApiError from './ApiError';
+import scrubUrl from './utils/scrubUrl';
 
 // Loaded with `--import`: under ESM, Sentry must be set up before Express and
 // http load to instrument them.
@@ -13,10 +14,6 @@ const SECRET_HEADERS = new Set([
   'x-api-key',
   'x-origin-verify'
 ]);
-
-function scrubUrl(url: string): string {
-  return url.split('?')[0].replace(/\/token\/[^/]+/, '/token/[redacted]');
-}
 
 const HEADER_ATTRIBUTE = 'http.request.header.';
 
