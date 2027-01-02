@@ -347,6 +347,7 @@ describe('alerts are opt-in', () => {
     );
     expect(r.alerts).toEqual([
       {
+        key: 'estimate:mismatch',
         label: "Estimate: 1 line doesn't match its formula",
         level: 'warn',
         origin: 'recount',
@@ -399,6 +400,7 @@ describe('alerts are opt-in', () => {
       evaluateCalculation(calc(lines, { notes, alerts: 'warn' })).alerts
     ).toEqual([
       {
+        key: 'estimate:unreadable',
         label: 'Estimate: 2 placeholders name nothing',
         level: 'warn',
         origin: 'recount',
@@ -446,6 +448,7 @@ describe('alerts are opt-in', () => {
     );
     expect(r.alerts).toEqual([
       {
+        key: 'estimate:expected',
         label: 'Estimate: 1 line differs from Billing system',
         level: 'warn',
         origin: 'recount',

@@ -22,6 +22,7 @@ vi.stubEnv('DASHBOARD_URL', 'https://app.recount.example.org');
 const {
   fromTeam,
   reportUrl,
+  sendAlertEmail,
   sendEnvironmentPurgeCodeEmail,
   sendReportDelivery
 } = await import('./email');
@@ -276,5 +277,63 @@ describe('sendEnvironmentPurgeCodeEmail', () => {
     await expect(sendEnvironmentPurgeCodeEmail(purge)).rejects.toThrow(
       'Purge code email not sent: Invalid `to` field'
     );
+  });
+});
+
+describe('alert emails', () => {
+  const item = {
+    issueId: 'issue-1',
+    kind: 'alert' as const,
+    level: 'error' as const,
+    label: 'Stock feed is out of date: Globex',
+    name: 'Stock sync',
+    environment: 'production',
+    reason: 'new' as const,
+    runs: 1
+  };
+  const payload = {
+    teamSlug: 'northwind',
+    projectSlug: 'acme',
+    projectName: 'Acme',
+    items: [item],
+    total: 1
+  };
+
+  test('one issue: named in the subject, and linked', async () => {
+    await sendAlertEmail({ id: 'e1', email: 'ada@example.com', payload });
+    const [email, options] = sent();
+    expect(email.subject).toBe('Stock feed is out of date: Globex in Acme');
+    expect(email.html).toContain(
+      'https://app.recount.example.org/northwind/acme/issues/issue-1'
+    );
+    expect(options).toEqual({ idempotencyKey: 'alert-email/e1' });
+  });
+
+  test("keeps a label's line breaks out of the subject", async () => {
+    await sendAlertEmail({
+      id: 'e4',
+      email: 'ada@example.com',
+      payload: { ...payload, items: [{ ...item, label: 'Late:\r\n2 days' }] }
+    });
+    expect(sent()[0].subject).toBe('Late: 2 days in Acme');
+  });
+
+  test('several: counted, including those not listed', async () => {
+    await sendAlertEmail({
+      id: 'e2',
+      email: 'ada@example.com',
+      payload: { ...payload, total: 12 }
+    });
+    expect(sent()[0].subject).toBe('12 issues in Acme');
+  });
+
+  test('throws when refused, so it is retried', async () => {
+    send.mockResolvedValueOnce({
+      data: null,
+      error: { name: 'rate_limit_exceeded', message: 'Too many requests' }
+    });
+    await expect(
+      sendAlertEmail({ id: 'e3', email: 'ada@example.com', payload })
+    ).rejects.toThrow('rate_limit_exceeded');
   });
 });

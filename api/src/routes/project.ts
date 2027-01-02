@@ -8,6 +8,8 @@ import { recordSetsRouter, recordsRouter } from '@/routes/records';
 import sharedViewsRouter from '@/routes/sharedViews';
 import environmentPurgesRouter from '@/routes/environmentPurges';
 import lookupsRouter from '@/routes/lookups';
+import issuesRouter from '@/routes/issues';
+import alertRulesRouter from '@/routes/alertRules';
 
 // Mounted in one place so the order is explicit (and tested).
 const router = Router({ mergeParams: true });
@@ -22,5 +24,7 @@ router.use('/record-sets', recordSetsRouter);
 router.use('/records', recordsRouter);
 router.use('/environment-purges', environmentPurgesRouter);
 router.use('/lookups', lookupsRouter);
+router.use('/issues', issuesRouter);
+router.use('/alert-rules', alertRulesRouter);
 
 export default router;

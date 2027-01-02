@@ -44,6 +44,9 @@ vi.mock('@/api/projects', () => ({
 vi.mock('@/api/ingestFailures', () => ({
   getIngestFailures: vi.fn().mockResolvedValue({ data: [], meta: { total: 3 } })
 }));
+vi.mock('@/api/issues', () => ({
+  getIssues: vi.fn().mockResolvedValue({ data: [], meta: { total: 5 } })
+}));
 vi.mock('./Skeleton', () => ({ useMinLoadingTime: (v: boolean) => v }));
 
 import { useParams } from '@tanstack/react-router';
@@ -230,7 +233,7 @@ describe('Sidebar', () => {
     ).toBeInTheDocument();
   });
 
-  it("counts a project's traces, and its ingest failures for those who can act on them", async () => {
+  it("counts a project's traces, its open issues, and its ingest failures for those who can act on them", async () => {
     const admin = setup({ role: 'admin' });
     expect(await admin.findByText('1.2K')).toBeInTheDocument();
     expect(
@@ -241,5 +244,9 @@ describe('Sidebar', () => {
     const member = setup({ role: 'member' });
     expect(await member.findByText('1.2K')).toBeInTheDocument();
     expect(member.queryByText('3')).toBeNull();
+    // Anyone on the team can act on issues.
+    expect(
+      await member.findByRole('link', { name: /Issues\s*5 open/ })
+    ).toBeInTheDocument();
   });
 });

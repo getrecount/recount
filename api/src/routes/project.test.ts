@@ -19,6 +19,8 @@ vi.mock('@/routes/reports', () => stubRouter('reports'));
 vi.mock('@/routes/sharedViews', () => stubRouter('shared-views'));
 vi.mock('@/routes/environmentPurges', () => stubRouter('environment-purges'));
 vi.mock('@/routes/lookups', () => stubRouter('lookups'));
+vi.mock('@/routes/issues', () => stubRouter('issues'));
+vi.mock('@/routes/alertRules', () => stubRouter('alert-rules'));
 vi.mock('@/routes/records', async () => ({
   recordSetsRouter: (await stubRouter('record-sets')).default,
   recordsRouter: (await stubRouter('records')).default
@@ -58,6 +60,8 @@ describe('project routes', () => {
     'record-sets',
     'records',
     'environment-purges',
+    'issues',
+    'alert-rules',
     'lookups'
   ])('reach the project %s router', async (name) => {
     expect(await reached(`/teams/acme/projects/alpha/${name}/x`)).toMatchObject(

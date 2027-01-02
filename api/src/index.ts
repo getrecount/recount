@@ -26,6 +26,7 @@ import usersRouter from '@/routes/users';
 import authRouter from '@/routes/auth';
 import oauthRouter from '@/routes/oauth';
 import { disconnect as disconnectCache } from '@/services/cache';
+import { startAlertEmails } from '@/services/alertDigests';
 import { startReportEmails } from '@/services/reportDeliveries';
 import { startAuthSweep } from '@/services/auth';
 import { startEnvironmentPurges } from '@/services/environmentPurges';
@@ -69,6 +70,7 @@ app.set('trust proxy', 1);
 
 // The report worker only queues emails: it may have no internet access.
 const stopReportEmails = startReportEmails();
+const stopAlertEmails = startAlertEmails();
 const stopAuthSweep = startAuthSweep();
 const stopOAuthSweep = startOAuthSweep();
 const stopEnvironmentPurges = startEnvironmentPurges();
@@ -89,6 +91,7 @@ async function stop(signal: NodeJS.Signals) {
   stopping = true;
   logger.info('Shutting down', { signal });
   stopReportEmails();
+  stopAlertEmails();
   stopAuthSweep();
   stopOAuthSweep();
   stopEnvironmentPurges();

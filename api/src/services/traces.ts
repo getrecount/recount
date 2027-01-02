@@ -22,6 +22,7 @@ import {
   visibleSpanCondition,
   withSpanVisibility,
   portalTraceCondition,
+  forgetTraceInIssues,
   forgetTraceInRollups
 } from 'db';
 
@@ -49,8 +50,10 @@ export async function deleteTrace(
     return !!deleted;
   }
 
-  // Also removes it from the report rollups.
+  // Also removes it from issues and the report rollups, in the order ingest
+  // locks them.
   return db.transaction(async (tx) => {
+    await forgetTraceInIssues(tx, projectId, traceId);
     await forgetTraceInRollups(tx, projectId, traceId);
     const [deleted] = await tx
       .delete(traces)

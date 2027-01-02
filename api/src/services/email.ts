@@ -12,12 +12,14 @@ import ReportReadyEmail, {
 import ExportReadyEmail, {
   exportReadySubject
 } from '@/emails/ExportReadyEmail';
+import AlertEmail, { alertSubject } from '@/emails/AlertEmail';
 import SignInCodeEmail, { signInCodeSubject } from '@/emails/SignInCodeEmail';
 import EnvironmentPurgeCodeEmail, {
   environmentPurgeCodeSubject
 } from '@/emails/EnvironmentPurgeCodeEmail';
 import { portalHostnameForTeam } from '@/plugins';
 import { portalUrl } from '@/utils/portalUrls';
+import type { AlertPayload } from './alertDigests';
 import { sendEmail } from './mailTransport';
 
 const APP_URL = process.env.DASHBOARD_URL ?? 'http://localhost:5173';
@@ -229,6 +231,38 @@ export async function sendReportDelivery(delivery: {
       html
     },
     { idempotencyKey: `report-delivery/${delivery.id}` }
+  );
+  if (error) {
+    throw new Error(`${error.name}: ${error.message}`);
+  }
+}
+
+// Throws if the provider refuses, so it's retried without sending twice.
+export async function sendAlertEmail({
+  id,
+  email,
+  payload
+}: {
+  id: string;
+  email: string;
+  payload: AlertPayload;
+}): Promise<void> {
+  const issuesUrl = `${APP_URL}/${payload.teamSlug}/${payload.projectSlug}/issues`;
+  const html = await render(
+    AlertEmail({
+      projectName: payload.projectName,
+      items: payload.items.map((item) => ({
+        ...item,
+        url: `${issuesUrl}/${item.issueId}`
+      })),
+      total: payload.total,
+      issuesUrl,
+      logoUrl: LOGO_URL
+    })
+  );
+  const { error } = await sendEmail(
+    { from: FROM, to: email, subject: alertSubject(payload), html },
+    { idempotencyKey: `alert-email/${id}` }
   );
   if (error) {
     throw new Error(`${error.name}: ${error.message}`);

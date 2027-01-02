@@ -10,11 +10,13 @@ import {
   markLateWrite,
   LATE_WRITE_THRESHOLD_MS,
   getTeamEntitlements,
-  withSpanVisibility
+  withSpanVisibility,
+  spanOccurrences
 } from 'db';
 import type * as schema from 'db';
 
 import { evaluateTableSpan } from './calculations';
+import { recordIssues } from './issueRecorder';
 import { capRetentionPeriod, computeExpiry } from './retention';
 import type { RetentionPeriod } from './retention';
 
@@ -30,6 +32,7 @@ type IngestSpanAlertCheck = {
 };
 
 type IngestSpanAlert = {
+  key?: string;
   label?: string;
   level: 'warn' | 'error';
   checks?: IngestSpanAlertCheck[];
@@ -282,6 +285,19 @@ export function createIngestFunctions(dbInstance: DbInstance) {
         .values(buildSpanValues(body, ids, trace.id, dateCreated, true))
         .onConflictDoNothing()
         .returning();
+
+      await recordIssues(
+        tx,
+        {
+          projectId: ctx.projectId,
+          kind: 'alert',
+          traceId: trace.id,
+          environment: trace.environment,
+          name: trace.name,
+          seenAt: dateCreated
+        },
+        spanOccurrences(insertedSpans)
+      );
 
       if (ctx.teamId && ctx.usagePeriod) {
         const count = insertedSpans.filter((s) => s.type !== 'group').length;

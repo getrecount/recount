@@ -18,6 +18,7 @@ import logger from './logger';
 
 // Like an SDK alert, already decided and marked as Recount's own.
 export type CalculationSpanAlert = {
+  key: string;
   label: string;
   level: 'warn' | 'error';
   status: 'warn' | 'error';

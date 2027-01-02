@@ -132,6 +132,8 @@ export type LineResult = {
 export type Coverage = Record<CheckStatus, number>;
 
 export type CalculationAlert = {
+  // Stays the same as the label's counts change, so its runs are one issue.
+  key: string;
   label: string;
   level: AlertLevel;
   origin: 'recount';

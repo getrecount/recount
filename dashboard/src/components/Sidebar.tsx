@@ -126,14 +126,15 @@ function TraceCount({ count }: { count: number }) {
   );
 }
 
-function FailureCount({ count }: { count: number }) {
+// `meaning` is for screen readers, after the number.
+function ProblemCount({ count, meaning }: { count: number; meaning: string }) {
   return (
     <>
       <span
         className={`${itemCount} rounded-control bg-danger-muted px-1.5 text-[11px] font-medium text-danger`}
       >
         {compact.format(count)}
-        <span className="sr-only"> in the last 7 days</span>
+        <span className="sr-only"> {meaning}</span>
       </span>
       <span
         aria-hidden
@@ -171,8 +172,13 @@ function ProjectNav({
             count={
               page.key === 'traces' && counts.traces !== undefined ? (
                 <TraceCount count={counts.traces} />
+              ) : page.key === 'issues' && counts.issues ? (
+                <ProblemCount count={counts.issues} meaning="open" />
               ) : page.key === 'ingest-failures' && counts.failures ? (
-                <FailureCount count={counts.failures} />
+                <ProblemCount
+                  count={counts.failures}
+                  meaning="in the last 7 days"
+                />
               ) : undefined
             }
           />

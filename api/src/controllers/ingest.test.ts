@@ -725,7 +725,7 @@ describe('ingestSchema', () => {
         expect(result.success).toBe(false);
       });
 
-      test('rejects more than 10 alerts on a span', () => {
+      test('rejects more than 100 alerts on a span', () => {
         const result = ingestSchema.safeParse({
           name: 'trace',
           spans: [
@@ -733,7 +733,7 @@ describe('ingestSchema', () => {
               ...baseSpan,
               type: 'json',
               input: { x: 1 },
-              alerts: Array.from({ length: 11 }, (_, i) => ({
+              alerts: Array.from({ length: 101 }, (_, i) => ({
                 label: `alert ${i}`,
                 level: 'warn' as const
               }))

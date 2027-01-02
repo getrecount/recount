@@ -7,6 +7,7 @@ import { Trash2 } from 'lucide-react';
 import Button from '@/components/Button';
 import DeleteModal from '@/components/DeleteModal';
 import ErrorMessage from '@/components/ErrorMessage';
+import AlertRulesSection from './AlertRulesSection';
 import ApiKeysSection from './ApiKeysSection';
 import EnvironmentPurgeSection from './EnvironmentPurgeSection';
 import LookupsSection from './LookupsSection';
@@ -218,6 +219,8 @@ function SettingsPageContent() {
 
         <ApiKeysSection />
 
+        {canManage && <AlertRulesSection />}
+
         {canManage && <LookupsSection />}
 
         {canManage && <EnvironmentPurgeSection />}
@@ -287,7 +290,7 @@ export default function SettingsPage() {
     <>
       <PageHeader
         title="Project settings"
-        subtitle="Project details, API keys and lookups."
+        subtitle="Project details, API keys, alerts and lookups."
       />
       <PageBody>
         <SettingsPageContent />

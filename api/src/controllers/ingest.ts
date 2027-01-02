@@ -65,6 +65,8 @@ const spanAlertCheck = z.object({
 });
 
 const spanAlert = z.object({
+  // Identifies the issue in place of the label, which can then vary.
+  key: z.string().min(1).max(128).optional(),
   label: z.string().max(128).optional(),
   level: z.enum(['warn', 'error']),
   checks: z.array(spanAlertCheck).min(1).max(200).optional()
@@ -73,7 +75,7 @@ const spanAlert = z.object({
 const baseSpan = z.object({
   name: traceName,
   description: z.string().max(1000).optional(),
-  alerts: z.array(spanAlert).max(10).optional(),
+  alerts: z.array(spanAlert).max(100).optional(),
   durationMs: z.number().int().nonnegative().max(86_400_000).optional(),
   order: z.number().int().nonnegative(),
   parentOrder: z.number().int().nonnegative().optional(),
