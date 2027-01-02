@@ -113,6 +113,7 @@ export const calculation = z
     places: places.optional(),
     tolerance: tolerance.optional(),
     alerts: alerts.optional(),
+    alertKey: z.string().min(1).max(128).optional(),
     columnLabels: columnLabels.optional(),
     inputs: z.array(input).max(100).optional(),
     lines: z.array(line).min(1).max(200),

@@ -341,6 +341,20 @@ describe('alerts are opt-in', () => {
     expect(alert.label).toMatch(/…: 1 line doesn't match its formula$/);
   });
 
+  it('keys alerts by alertKey too, beside the calculation’s own key', () => {
+    const r = evaluateCalculation(
+      calc([...wrong, { key: 'b', formula: 'x(' }], {
+        alerts: 'warn',
+        alertKey: 'globex'
+      })
+    );
+    expect(r.key).toBe('estimate');
+    expect(r.alerts.map((a) => a.key)).toEqual([
+      'estimate:globex:mismatch',
+      'estimate:globex:unreadable'
+    ]);
+  });
+
   it('raises one alert per kind of problem when the calculation opts in', () => {
     const r = evaluateCalculation(
       calc([...wrong, { key: 'b', formula: 'x(' }], { alerts: 'warn' })

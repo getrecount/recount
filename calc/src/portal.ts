@@ -74,7 +74,8 @@ export function calculationSideForPortal(
   if (!isCalculationSide(side)) {
     return side;
   }
-  const calculations = side.calculations.map((calc) => ({
+  // The alert key is the team's own, as a span alert's is.
+  const calculations = side.calculations.map(({ alertKey: _, ...calc }) => ({
     ...calc,
     ...(calc.inputs && {
       inputs: calc.inputs.map((i) => withVisibleSource(i, visibleSpans))

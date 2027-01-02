@@ -64,6 +64,12 @@ describe('calculationSideForPortal', () => {
     expect(result.problems).toEqual([]);
   });
 
+  it('leaves out the alert key, which is the team’s own', () => {
+    const sent = portal(side(estimate({ alerts: 'warn', alertKey: 'globex' })));
+    expect(sent.calculations[0]).not.toHaveProperty('alertKey');
+    expect(sent.calculations[0].key).toBe('estimate');
+  });
+
   it('sends everything when the calculation opts in', () => {
     const team = side(estimate({ alerts: 'warn' }));
     expect(portal(team).results).toEqual(team.results);

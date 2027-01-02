@@ -30,8 +30,11 @@ alerts: [
 Resolving Globex leaves Initech open. Don't put a customer, loan or count in the
 key, or in the label of an alert without one: each would be an issue of its own.
 
-Alerts from calculations use the calculation's `key`, so give calculations
-different keys to have separate issues.
+Alerts from calculations use the calculation's `key`, and its `alertKey` if it has
+one. Set that when the same calculation runs for several things someone would fix
+separately, such as one table per supplier, and name it in the calculation's `title`,
+which is what the issue is called. Don't vary `key` for this: record sets find
+calculations by it.
 
 A workflow whose traces are being rejected at ingest gets an issue too. Sandbox
 traces never do.
@@ -57,8 +60,8 @@ environments and workflows, who to email, and how often:
 - **Whenever a run is affected**: for when each run needs someone to act on it.
 
 Rules for some environments leave out traces sent without one, but still cover
-rejected traces, whose environment isn't known. A project starts with no rules, and a new rule doesn't send what happened
-before it.
+rejected traces, whose environment isn't known. A project starts with no rules, and
+a new rule doesn't send what happened before it.
 
 ## Sending
 

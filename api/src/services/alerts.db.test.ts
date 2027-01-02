@@ -186,6 +186,67 @@ describe('issues', () => {
     ]);
   });
 
+  test('keeps calculations about different things apart, by alertKey', async () => {
+    // A table per item in a group, each with the same calculation.
+    const quote = (items: [supplier: string, item: string, ok: boolean][]) =>
+      persistIngestedTrace(
+        {
+          name: 'Quote',
+          environment: 'production',
+          retentionPeriod: '1y',
+          spans: [
+            { type: 'group', name: 'Items', order: 0 },
+            ...items.map(([alertKey, name, ok], i) => ({
+              type: 'table' as const,
+              name,
+              order: i + 1,
+              parentOrder: 0,
+              output: {
+                calculations: [
+                  {
+                    key: 'estimate',
+                    title: name,
+                    alerts: 'error',
+                    alertKey,
+                    lines: [
+                      { key: 'total', formula: '2 * 3', value: ok ? 6 : 7 }
+                    ]
+                  }
+                ]
+              }
+            }))
+          ]
+        } as never,
+        { projectId: project, sandbox: false },
+        {
+          traceId: crypto.randomUUID(),
+          spanIds: [0, ...items].map(() => crypto.randomUUID())
+        },
+        later(60_000)
+      );
+    await quote([
+      ['globex', 'Globex small', false],
+      ['globex', 'Globex large', false],
+      ['initech', 'Initech small', false]
+    ]);
+    const found = await open();
+    expect(found.map((i) => i.runCount)).toEqual([1, 1]);
+
+    const globex = found.find((i) => i.label.startsWith('Globex'))!;
+    await db
+      .update(schema.issues)
+      .set({ status: 'resolved', dateActioned: NOW })
+      .where(eq(schema.issues.id, globex.id));
+    await quote([
+      ['globex', 'Globex small', true],
+      ['initech', 'Initech small', false]
+    ]);
+    expect(await only()).toMatchObject({
+      label: expect.stringMatching(/^Initech small/),
+      runCount: 2
+    });
+  });
+
   test('counts a run once however many spans raise the alert', async () => {
     await run([[error('Late')], [error('Late')]]);
     expect((await only()).runCount).toBe(1);
@@ -198,8 +259,8 @@ describe('issues', () => {
 
   test('takes a trace with very many alerts, again and again', async () => {
     await rule();
-    const many = Array.from({ length: 100 }, (_, s) =>
-      Array.from({ length: 100 }, (_, a) => error(`Loan ${s}-${a} failed`))
+    const many = Array.from({ length: 1000 }, (_, s) =>
+      Array.from({ length: 10 }, (_, a) => error(`Loan ${s}-${a} failed`))
     );
     await run(many);
     const last = await run(many);

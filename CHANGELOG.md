@@ -9,10 +9,7 @@ Changes to Recount: the API, dashboard, database and report generator. The forma
 - Issues: errors and warnings from traces are grouped on a project's new Issues page, where your team can resolve or mute them. Issues start from traces received after you upgrade. See [docs/alerts.md](docs/alerts.md).
 - Alert emails: rules in project settings choose who is emailed about which issues. Nobody is emailed until you add one. If you self-host, this needs [email set up](docs/self-hosting.md#email).
 - Span alerts take an optional `key`, so an alert stays one issue when its label varies.
-
-### Changed
-
-- A span can have up to 100 alerts, up from 10.
+- Calculations take an optional `alertKey`, which says what their alerts are about, such as a supplier, so each is an issue of its own.
 
 ### Fixed
 

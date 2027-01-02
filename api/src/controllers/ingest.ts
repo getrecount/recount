@@ -75,7 +75,7 @@ const spanAlert = z.object({
 const baseSpan = z.object({
   name: traceName,
   description: z.string().max(1000).optional(),
-  alerts: z.array(spanAlert).max(100).optional(),
+  alerts: z.array(spanAlert).max(10).optional(),
   durationMs: z.number().int().nonnegative().max(86_400_000).optional(),
   order: z.number().int().nonnegative(),
   parentOrder: z.number().int().nonnegative().optional(),

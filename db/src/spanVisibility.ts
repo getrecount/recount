@@ -172,8 +172,8 @@ function withoutAlertKeys<S extends { alerts?: unknown }>(span: S): S {
 }
 
 // Strips check results from lines that didn't opt into alerts, links to spans
-// the portal can't see, and alert keys, which are the team's own. Every path that sends span bodies to a portal
-// goes through here.
+// the portal can't see, and alert keys, which are the team's own. Every path
+// that sends span bodies to a portal goes through here.
 export function spansForPortal<
   S extends {
     type: string;

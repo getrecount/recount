@@ -75,6 +75,9 @@ export type Calculation = {
   places?: number;
   tolerance?: Tolerance;
   alerts?: 'none' | AlertLevel;
+  // What its alerts are about, such as a supplier: each is an issue of its own.
+  // The key can't say, as record sets find the calculation by it.
+  alertKey?: string;
   columnLabels?: Partial<
     Record<
       'charge' | 'quantity' | 'rate' | 'amount' | 'step' | 'working' | 'value',
