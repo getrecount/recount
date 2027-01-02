@@ -18,7 +18,7 @@ type IssueRow = typeof issues.$inferSelect;
 type Reason = NonNullable<(typeof issueRuns.$inferSelect)['reason']>;
 
 // An open issue this long without a run is news when it happens again.
-export const QUIET_MS = 7 * 24 * 60 * 60_000;
+const QUIET_MS = 7 * 24 * 60 * 60_000;
 
 type Run = {
   projectId: string;

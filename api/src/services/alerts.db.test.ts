@@ -187,7 +187,6 @@ describe('issues', () => {
   });
 
   test('keeps calculations about different things apart, by alertKey', async () => {
-    // A table per item in a group, each with the same calculation.
     const quote = (items: [supplier: string, item: string, ok: boolean][]) =>
       persistIngestedTrace(
         {

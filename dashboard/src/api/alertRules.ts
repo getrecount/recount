@@ -31,7 +31,6 @@ export async function getAlertRules(
   return data;
 }
 
-// Creates one without a `ruleId`, otherwise replaces it.
 export async function saveAlertRule(
   token: string,
   teamSlug: string,

@@ -1,6 +1,6 @@
 export type IssueStatus = 'open' | 'resolved' | 'muted';
 
-export type IssueUser = {
+type IssueUser = {
   firstName: string | null;
   lastName: string | null;
   email: string;

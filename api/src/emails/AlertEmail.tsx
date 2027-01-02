@@ -11,7 +11,6 @@ type Item = AlertItem & { url: string };
 type Props = {
   projectName: string;
   items: Item[];
-  // All of them, listed or not.
   total: number;
   issuesUrl: string;
   logoUrl?: string;
@@ -36,7 +35,6 @@ function affected({ kind, runs }: AlertItem): string {
   return `${runs.toLocaleString('en')} ${noun}${runs === 1 ? '' : 's'}`;
 }
 
-// Under one heading per workflow and environment, in the order first listed.
 function byWorkflow(items: Item[]): Item[][] {
   const groups = new Map<string, Item[]>();
   for (const item of items) {

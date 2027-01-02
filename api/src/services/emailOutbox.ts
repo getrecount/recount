@@ -140,7 +140,6 @@ export function createOutbox<T extends OutboxTable>({
   return { claim, sendDue };
 }
 
-// Runs regularly, never two at once. Returns a stop function.
 export function startSending(
   name: string,
   sendDue: () => Promise<{ sent: number; failed: number; retrying: number }>

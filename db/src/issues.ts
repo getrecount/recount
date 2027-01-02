@@ -192,7 +192,6 @@ async function occurrencesOf(tx: Db, traceId: string): Promise<Occurrence[]> {
   );
 }
 
-// From the issue's most recent other run, if any still has its trace.
 async function latestLabel(
   tx: Db,
   issue: Pick<IssueRow, 'id' | 'fingerprint'>,

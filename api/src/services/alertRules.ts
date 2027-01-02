@@ -44,7 +44,6 @@ export async function recipientsByRule(
   return byRule;
 }
 
-// Replaces the rule's recipients with those on the team, and returns them.
 async function setRecipients(
   tx: Tx,
   team: Team,

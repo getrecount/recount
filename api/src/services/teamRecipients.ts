@@ -1,5 +1,3 @@
-// Team members chosen to be emailed.
-
 import { and, eq, inArray } from 'drizzle-orm';
 import { teamMembers, teams, users } from 'db';
 
@@ -30,16 +28,12 @@ export async function onTheTeam(
   return unique.filter((id) => onTeam.has(id));
 }
 
-// By user id, leaving out anyone no longer on the team. The owner has no
-// team_members row.
+// By user id. The owner has no team_members row.
 export async function teamEmails(
   tx: Select,
   team: string,
   userIds: string[]
 ): Promise<Map<string, string>> {
-  if (userIds.length === 0) {
-    return new Map();
-  }
   const fields = { id: users.id, email: users.email };
   const owner = await tx
     .select(fields)

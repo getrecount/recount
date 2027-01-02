@@ -1,4 +1,3 @@
-// Their name, or their address if they haven't given one.
 export function personName(person: {
   firstName: string | null;
   lastName: string | null;

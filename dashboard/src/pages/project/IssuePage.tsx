@@ -30,7 +30,6 @@ const ACTION: Record<IssueStatus, string> = {
 
 const fullDate = (date: string) => format(parseISO(date), 'd MMM yyyy, h:mm a');
 
-// What was last done to it, and whether it has happened again since.
 function history(issue: IssueDetail): string | null {
   if (!issue.dateActioned) {
     return null;

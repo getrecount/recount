@@ -56,7 +56,6 @@ export async function listIssues(
   return { data: rows, meta: buildPaginationMeta(total, page, PAGE_SIZE) };
 }
 
-// With its latest runs whose traces are still kept.
 export async function getIssue(projectId: string, issueId: string) {
   const [issue] = await db
     .select(fields)
@@ -87,7 +86,7 @@ export async function getIssue(projectId: string, issueId: string) {
 }
 
 // Never touches the traces or anything reported from them: the error still
-// happened. Returns the ids changed; any not in the project are ignored.
+// happened.
 export async function setIssueStatus(
   projectId: string,
   issueIds: string[],

@@ -52,7 +52,7 @@ export type AlertPayload = {
   total: number;
 };
 
-export function ruleMatches(
+function ruleMatches(
   rule: Pick<Rule, 'level' | 'environments' | 'workflows' | 'frequency'>,
   issue: Pick<Issue, 'kind' | 'level' | 'environment' | 'name' | 'status'>,
   reason: Reason
@@ -96,7 +96,6 @@ export function createAlertDigests(deps: {
     send: (row) => deps.send({ ...row, payload: row.payload as AlertPayload })
   });
 
-  // Returns how many emails it queued.
   async function queueProject(projectId: string, now: Date): Promise<number> {
     return deps.db.transaction(async (tx) => {
       // Another API task may be doing this project.
@@ -176,7 +175,6 @@ export function createAlertDigests(deps: {
             ))
         );
       }
-      // Errors first, then the most recent.
       found.sort(
         (a, b) =>
           Number(b.level === 'error') - Number(a.level === 'error') ||
@@ -184,7 +182,6 @@ export function createAlertDigests(deps: {
       );
       const news = new Map(pending.map((p) => [p.issue, p]));
 
-      // One email each, however many rules someone is on.
       const byUser = new Map<string, AlertItem[]>();
       for (const issue of found) {
         const { reason, runs } = news.get(issue.id)!;
