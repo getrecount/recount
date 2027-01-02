@@ -20,6 +20,7 @@ Changes to Recount: the API, dashboard, database and report generator. The forma
 
 - When a request body is too large, the API no longer logs the URL's query string or invitation token.
 - When a request body is malformed JSON, the API no longer logs the body.
+- Error reports to Sentry no longer include the request body. This only affects you if you set `SENTRY_DSN`; reports already sent keep theirs.
 - New lookup signing keys are RSA 3072 rather than 2048. If you self-host, existing keys keep working, but we recommend replacing yours: generate a new `LOOKUP_SIGNING_PRIVATE_KEY` with the command in `.env.example`, then run `docker compose -f docker-compose.prod.yml up -d` again (a plain restart keeps the old key).
 
 ## 1.0.0 - 2026-12-23

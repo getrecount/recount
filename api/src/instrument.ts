@@ -36,7 +36,8 @@ function scrubAttributes(data: Record<string, unknown>): void {
   }
 }
 
-// Removes secret headers, cookies, the query string and path tokens.
+// Removes the body, which can be a customer's trace, along with secret headers,
+// cookies, the query string and path tokens.
 export function scrubRequest<T extends Sentry.Event>(event: T): T {
   const attributes = event.contexts?.trace?.data;
   if (attributes) {
@@ -53,6 +54,7 @@ export function scrubRequest<T extends Sentry.Event>(event: T): T {
       )
     );
   }
+  delete request.data;
   delete request.cookies;
   delete request.query_string;
   if (request.url) {

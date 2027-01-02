@@ -11,11 +11,12 @@ import {
 } from './instrument';
 
 describe('scrubRequest', () => {
-  test('removes credentials from the request', () => {
+  test('removes credentials and the body from the request', () => {
     const event = scrubRequest({
       request: {
         url: 'https://api.example.com/invitations/token/s3cr3t/accept?ref=x',
         query_string: 'ref=x',
+        data: '{"name":"s3cr3t"}',
         cookies: { __session: 'jwt' },
         headers: {
           Authorization: 'Bearer jwt',
