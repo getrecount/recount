@@ -1490,13 +1490,9 @@ export const issues = pgTable(
     runCount: integer('run_count').notNull().default(1),
     firstSeen: timestamp('first_seen', { withTimezone: true }).notNull(),
     lastSeen: timestamp('last_seen', { withTimezone: true }).notNull(),
-    // Who last resolved, muted or reopened it. Kept when it reopens by itself.
-    actionBy: uuid('action_by').references(() => users.id, {
-      onDelete: 'set null'
-    }),
+    // When someone last changed its status.
     dateActioned: timestamp('date_actioned', { withTimezone: true }),
-    note: text('note'),
-    // Set when it happened again after being resolved.
+    // When it happened again after being resolved, until its status is changed.
     dateReopened: timestamp('date_reopened', { withTimezone: true })
   },
   (t) => [
@@ -1512,6 +1508,42 @@ export const issues = pgTable(
     check(
       'issues_status_check',
       sql`${t.status} IN ('open', 'resolved', 'muted')`
+    )
+  ]
+);
+
+// What's happened to an issue besides its runs, and what people said about it.
+export const issueEvents = pgTable(
+  'issue_events',
+  {
+    id: bigint('id', { mode: 'number' })
+      .primaryKey()
+      .generatedAlwaysAsIdentity(),
+    issue: uuid('issue')
+      .references(() => issues.id, { onDelete: 'cascade' })
+      .notNull(),
+    // 'recurred' reopens a resolved issue by itself; the rest are by people.
+    type: text('type')
+      .$type<
+        'commented' | 'resolved' | 'muted' | 'unmuted' | 'reopened' | 'recurred'
+      >()
+      .notNull(),
+    // Null if it recurred, or once their account is gone.
+    author: uuid('author').references(() => users.id, { onDelete: 'set null' }),
+    body: text('body'),
+    dateCreated: timestamp('date_created', { withTimezone: true })
+      .notNull()
+      .defaultNow()
+  },
+  (t) => [
+    index('issue_events_issue_idx').on(t.issue, t.dateCreated),
+    check(
+      'issue_events_type_check',
+      sql`${t.type} IN ('commented', 'resolved', 'muted', 'unmuted', 'reopened', 'recurred')`
+    ),
+    check(
+      'issue_events_body_check',
+      sql`(${t.type} = 'commented') = (${t.body} IS NOT NULL)`
     )
   ]
 );

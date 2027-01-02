@@ -3,6 +3,8 @@ import { Router } from 'express';
 import authUser from '@/middleware/authUser';
 import loadProject from '@/middleware/loadProject';
 import {
+  addCommentController,
+  deleteCommentController,
   getIssueController,
   listIssuesController,
   updateIssuesController
@@ -16,5 +18,7 @@ router.use(authUser, loadProject);
 router.get('/', listIssuesController);
 router.patch('/', updateIssuesController);
 router.get('/:issueId', getIssueController);
+router.post('/:issueId/comments', addCommentController);
+router.delete('/:issueId/comments/:commentId', deleteCommentController);
 
 export default router;

@@ -47,8 +47,12 @@ traces never do.
 | Resolved | Reopens, unless the run is from before it was resolved and stored late |
 | Muted    | Counted, never emailed                                                 |
 
-Anyone on the team can change it. Changing it never touches traces, records or
-reports: the error still happened. Portals don't show issues.
+Anyone on the team can change it, and comment. An issue keeps its comments and every
+status change (`issue_events`); people can delete only their own comments. Comments
+aren't emailed.
+
+Changing the status never touches traces, records or reports: the error still
+happened. Portals don't show issues.
 
 ## Alert rules
 
@@ -85,4 +89,5 @@ emails are kept for 30 days. Both quote labels, which can hold what a trace said
   seen since carry on, with the label of a run since. An email's other environments
   are left alone.
 
+Comments stay until the issue is deleted, so don't quote personal details in them.
 Emails already delivered can't be recalled.

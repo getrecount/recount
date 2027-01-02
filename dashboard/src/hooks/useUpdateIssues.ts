@@ -9,11 +9,7 @@ export function useUpdateIssues(teamId: string, projectSlug: string) {
   const { getToken } = useAuth();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (change: {
-      ids: string[];
-      status: IssueStatus;
-      note?: string;
-    }) => {
+    mutationFn: async (change: { ids: string[]; status: IssueStatus }) => {
       const token = await getToken();
       if (!token) {
         throw new Error('Not authenticated');

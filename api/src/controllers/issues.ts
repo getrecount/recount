@@ -3,7 +3,13 @@ import type { NextFunction, Request, Response } from 'express';
 
 import ApiError from '@/ApiError';
 import buildSuccessResponse from '@/utils/buildSuccessResponse';
-import { getIssue, listIssues, setIssueStatus } from '@/services/issues';
+import {
+  addComment,
+  deleteComment,
+  getIssue,
+  listIssues,
+  setIssueStatus
+} from '@/services/issues';
 
 const status = z.enum(['open', 'resolved', 'muted']);
 
@@ -14,8 +20,17 @@ const listQuery = z.object({
 
 const updateSchema = z.object({
   ids: z.array(z.uuid()).min(1, 'Choose an issue').max(100),
-  status,
-  note: z.string().trim().max(500).optional()
+  status
+});
+
+const issueParams = z.object({ issueId: z.uuid() });
+
+const commentParams = issueParams.extend({
+  commentId: z.coerce.number().int().positive()
+});
+
+const commentSchema = z.object({
+  body: z.string().trim().min(1, 'Write a comment').max(2000)
 });
 
 export async function listIssuesController(
@@ -38,8 +53,12 @@ export async function getIssueController(
   next: NextFunction
 ) {
   try {
-    const { issueId } = z.object({ issueId: z.uuid() }).parse(req.params);
-    const issue = await getIssue(req.recountProject!.id, issueId);
+    const { issueId } = issueParams.parse(req.params);
+    const { id, timezone } = req.recountProject!;
+    const issue = await getIssue(id, issueId, {
+      timezone,
+      userId: req.recountUser!.id
+    });
     if (!issue) {
       throw new ApiError('NotFound', 'Issue not found');
     }
@@ -55,16 +74,58 @@ export async function updateIssuesController(
   next: NextFunction
 ) {
   try {
-    const { ids, status, note } = updateSchema.parse(req.body);
-    const changed = await setIssueStatus(req.recountProject!.id, ids, {
+    const { ids, status } = updateSchema.parse(req.body);
+    const found = await setIssueStatus(req.recountProject!.id, ids, {
       status,
-      note: note || null,
       userId: req.recountUser!.id
     });
-    if (changed.length === 0) {
+    if (found.length === 0) {
       throw new ApiError('NotFound', 'Issue not found');
     }
-    res.json(buildSuccessResponse({ ids: changed }));
+    res.json(buildSuccessResponse({ ids: found }));
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function addCommentController(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const { issueId } = issueParams.parse(req.params);
+    const { body } = commentSchema.parse(req.body);
+    const added = await addComment(req.recountProject!.id, issueId, {
+      body,
+      userId: req.recountUser!.id
+    });
+    if (!added) {
+      throw new ApiError('NotFound', 'Issue not found');
+    }
+    res.sendStatus(204);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function deleteCommentController(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const { issueId, commentId } = commentParams.parse(req.params);
+    const deleted = await deleteComment(
+      req.recountProject!.id,
+      issueId,
+      commentId,
+      req.recountUser!.id
+    );
+    if (!deleted) {
+      throw new ApiError('NotFound', 'Comment not found');
+    }
+    res.sendStatus(204);
   } catch (err) {
     next(err);
   }

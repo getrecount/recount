@@ -1,10 +1,6 @@
-export type IssueStatus = 'open' | 'resolved' | 'muted';
+import type { SpanAlertCheck } from './trace';
 
-type IssueUser = {
-  firstName: string | null;
-  lastName: string | null;
-  email: string;
-};
+export type IssueStatus = 'open' | 'resolved' | 'muted';
 
 export type Issue = {
   id: string;
@@ -19,15 +15,53 @@ export type Issue = {
   runCount: number;
   firstSeen: string;
   lastSeen: string;
-  // Who last resolved, muted or reopened it. Kept when it reopens by itself.
-  actionBy: IssueUser | null;
+  // When someone last changed its status.
   dateActioned: string | null;
-  note: string | null;
-  // Set when it happened again after being resolved.
+  // When it happened again after being resolved, until its status is changed.
   dateReopened: string | null;
 };
 
+export type IssueRun = {
+  id: number;
+  // None for a rejected trace.
+  trace: string | null;
+  dateCreated: string;
+  durationMs: number | null;
+  metadata: Record<string, unknown> | null;
+  // The first few places it was raised, of `alertCount`.
+  alerts: {
+    spanId: string;
+    spanName: string;
+    label: string;
+    // The first few, of `checkCount`.
+    checks: SpanAlertCheck[];
+    checkCount: number;
+  }[];
+  alertCount: number;
+};
+
+export type IssueEvent = {
+  id: number;
+  // 'recurred' reopened it by itself; the rest are by people.
+  type:
+    'commented' | 'resolved' | 'muted' | 'unmuted' | 'reopened' | 'recurred';
+  // Null if it recurred, or once their account is gone.
+  author: {
+    firstName: string | null;
+    lastName: string | null;
+    email: string;
+  } | null;
+  mine: boolean;
+  // What a comment says.
+  body: string | null;
+  dateCreated: string;
+};
+
 export type IssueDetail = Issue & {
-  // The latest whose traces are kept. No trace for a rejected one.
-  runs: { id: number; trace: string | null; dateCreated: string }[];
+  // The latest whose traces are kept.
+  runs: IssueRun[];
+  // Kept runs a day, oldest first, including days without any.
+  dailyRuns: { date: string; count: number }[];
+  // Newest first.
+  events: IssueEvent[];
 };

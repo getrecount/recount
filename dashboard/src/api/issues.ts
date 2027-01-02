@@ -42,10 +42,38 @@ export async function updateIssues(
   token: string,
   teamSlug: string,
   projectSlug: string,
-  change: { ids: string[]; status: IssueStatus; note?: string }
+  change: { ids: string[]; status: IssueStatus }
 ): Promise<void> {
   await apiFetch(issuesPath(teamSlug, projectSlug), token, {
     method: 'PATCH',
     body: JSON.stringify(change)
   });
+}
+
+export async function addComment(
+  token: string,
+  teamSlug: string,
+  projectSlug: string,
+  issueId: string,
+  body: string
+): Promise<void> {
+  await apiFetch(
+    `${issuesPath(teamSlug, projectSlug)}/${issueId}/comments`,
+    token,
+    { method: 'POST', body: JSON.stringify({ body }) }
+  );
+}
+
+export async function deleteComment(
+  token: string,
+  teamSlug: string,
+  projectSlug: string,
+  issueId: string,
+  commentId: number
+): Promise<void> {
+  await apiFetch(
+    `${issuesPath(teamSlug, projectSlug)}/${issueId}/comments/${commentId}`,
+    token,
+    { method: 'DELETE' }
+  );
 }

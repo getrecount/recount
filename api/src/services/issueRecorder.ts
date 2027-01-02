@@ -5,6 +5,7 @@ import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import {
   alertRules,
   chunks,
+  issueEvents,
   issueFingerprint,
   issueRuns,
   issues,
@@ -123,6 +124,13 @@ export async function recordIssues(
       .update(issues)
       .set({ status: 'open', dateReopened: seenAt })
       .where(inArray(issues.id, chunk));
+    await tx.insert(issueEvents).values(
+      chunk.map((issue) => ({
+        issue,
+        type: 'recurred' as const,
+        dateCreated: seenAt
+      }))
+    );
   }
   for (const issue of existing) {
     const { label } = found.get(issue.fingerprint)!;

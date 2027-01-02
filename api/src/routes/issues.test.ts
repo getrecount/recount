@@ -19,7 +19,9 @@ const team = { id: 'team-1', owner: 'user-1' };
 const issues = vi.hoisted(() => ({
   listIssues: vi.fn(),
   getIssue: vi.fn(),
-  setIssueStatus: vi.fn()
+  setIssueStatus: vi.fn(),
+  addComment: vi.fn(),
+  deleteComment: vi.fn()
 }));
 vi.mock('@/services/issues', () => issues);
 const rules = vi.hoisted(() => ({
@@ -35,7 +37,10 @@ vi.mock('@/middleware/authUser', () => ({
     req.recountUser = { id: 'user-1' } as Request['recountUser'];
     req.recountTeam = team as Request['recountTeam'];
     req.recountTeamRole = req.header('x-role') as Request['recountTeamRole'];
-    req.recountProject = { id: 'project-1' } as Request['recountProject'];
+    req.recountProject = {
+      id: 'project-1',
+      timezone: 'Pacific/Auckland'
+    } as Request['recountProject'];
     next();
   }
 }));
@@ -77,6 +82,8 @@ beforeEach(() => {
   issues.listIssues.mockResolvedValue({ data: [], meta: { total: 0 } });
   issues.getIssue.mockResolvedValue({ id: ID });
   issues.setIssueStatus.mockResolvedValue([ID]);
+  issues.addComment.mockResolvedValue(true);
+  issues.deleteComment.mockResolvedValue(true);
   rules.listAlertRules.mockResolvedValue([]);
   rules.createAlertRule.mockResolvedValue({ id: ID, ...rule });
   rules.updateAlertRule.mockResolvedValue({ id: ID, ...rule });
@@ -102,29 +109,70 @@ describe('issues', () => {
     const res = await call(
       'PATCH',
       '/issues',
-      { ids: [ID], status: 'resolved', note: '  Fixed  ' },
+      { ids: [ID], status: 'resolved' },
       'member'
     );
     expect(res.status).toBe(200);
     expect(issues.setIssueStatus).toHaveBeenCalledWith('project-1', [ID], {
       status: 'resolved',
-      note: 'Fixed',
       userId: 'user-1'
     });
   });
 
   test.each([
     ['no issues', { ids: [], status: 'resolved' }],
-    ['an unknown status', { ids: [ID], status: 'closed' }],
-    ['too long a note', { ids: [ID], status: 'open', note: 'x'.repeat(501) }]
+    ['an unknown status', { ids: [ID], status: 'closed' }]
   ])('refuses a change with %s', async (_name, body) => {
     expect((await call('PATCH', '/issues', body)).status).toBe(400);
     expect(issues.setIssueStatus).not.toHaveBeenCalled();
   });
 
+  test("is shown in the project's timezone, to whoever asked", async () => {
+    const res = await call('GET', `/issues/${ID}`, undefined, 'member');
+    expect(res.status).toBe(200);
+    expect(issues.getIssue).toHaveBeenCalledWith('project-1', ID, {
+      timezone: 'Pacific/Auckland',
+      userId: 'user-1'
+    });
+  });
+
+  test('can be commented on by any team member', async () => {
+    const path = `/issues/${ID}/comments`;
+    const res = await call('POST', path, { body: '  On it  ' }, 'member');
+    expect(res.status).toBe(204);
+    expect(issues.addComment).toHaveBeenCalledWith('project-1', ID, {
+      body: 'On it',
+      userId: 'user-1'
+    });
+    expect(
+      (await call('DELETE', `${path}/7`, undefined, 'member')).status
+    ).toBe(204);
+    expect(issues.deleteComment).toHaveBeenCalledWith(
+      'project-1',
+      ID,
+      7,
+      'user-1'
+    );
+  });
+
+  test.each([
+    ['blank', '   '],
+    ['too long', 'x'.repeat(2001)]
+  ])('refuses a comment that is %s', async (_name, body) => {
+    expect(
+      (await call('POST', `/issues/${ID}/comments`, { body })).status
+    ).toBe(400);
+    expect(issues.addComment).not.toHaveBeenCalled();
+  });
+
   test("404s for one that isn't in the project", async () => {
     issues.getIssue.mockResolvedValue(null);
     issues.setIssueStatus.mockResolvedValue([]);
+    issues.addComment.mockResolvedValue(false);
+    issues.deleteComment.mockResolvedValue(false);
+    const comments = `/issues/${ID}/comments`;
+    expect((await call('POST', comments, { body: 'On it' })).status).toBe(404);
+    expect((await call('DELETE', `${comments}/7`)).status).toBe(404);
     expect((await call('GET', `/issues/${ID}`)).status).toBe(404);
     expect(
       (await call('PATCH', '/issues', { ids: [ID], status: 'open' })).status

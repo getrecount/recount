@@ -15,7 +15,14 @@ const { default: db } = await import('./database');
 const { seedProject, seedTeam, seedUser } = await import('@/test/seed');
 const { createIngestFunctions } = await import('./ingest');
 const { recordIngestFailure } = await import('./ingestFailures');
-const { getIssue, listIssues, setIssueStatus } = await import('./issues');
+const {
+  addComment,
+  DAYS_SHOWN,
+  deleteComment,
+  getIssue,
+  listIssues,
+  setIssueStatus
+} = await import('./issues');
 const {
   createAlertRule,
   listAlertRules,
@@ -50,7 +57,12 @@ beforeEach(async () => {
   ({ id: project } = await seedProject({ team: team.id }));
 });
 
-type Alert = { key?: string; label?: string; level: 'warn' | 'error' };
+type Alert = {
+  key?: string;
+  label?: string;
+  level: 'warn' | 'error';
+  checks?: { target?: string; value: number }[];
+};
 
 async function run(
   alerts: Alert[][],
@@ -104,11 +116,12 @@ const only = async () => {
   expect(rest).toEqual([]);
   return issue;
 };
-const set = (
+const set = (id: string, status: 'open' | 'resolved' | 'muted') =>
+  setIssueStatus(project, [id], { status, userId: owner.id });
+const detail = (
   id: string,
-  status: 'open' | 'resolved' | 'muted',
-  note: string | null = null
-) => setIssueStatus(project, [id], { status, note, userId: owner.id });
+  { from = project, timezone = 'UTC', userId = owner.id } = {}
+) => getIssue(from, id, { timezone, userId });
 
 const rule = (input: Partial<Parameters<typeof createAlertRule>[2]> = {}) =>
   createAlertRule(project, team, {
@@ -304,13 +317,11 @@ describe('issues', () => {
   test('resolving one leaves the rest, and the trace, alone', async () => {
     const { traceId } = await run([[error('A'), error('B')]]);
     const a = (await open()).find((i) => i.label === 'A')!;
-    await set(a.id, 'resolved', 'Fixed the feed');
+    await set(a.id, 'resolved');
 
     expect((await only()).label).toBe('B');
-    expect(await getIssue(project, a.id)).toMatchObject({
+    expect(await detail(a.id)).toMatchObject({
       status: 'resolved',
-      note: 'Fixed the feed',
-      actionBy: { email: owner.email },
       runs: [{ trace: traceId }]
     });
     const [span] = await db
@@ -326,18 +337,17 @@ describe('issues', () => {
     await set(id, 'resolved');
 
     await run([[error('Late')]], { at: ago(1000) });
-    expect(await getIssue(project, id)).toMatchObject({
+    expect(await detail(id)).toMatchObject({
       status: 'resolved',
       runCount: 2
     });
     await run([[error('Late')]], { at: later(60_000) });
-    expect(await getIssue(project, id)).toMatchObject({
+    expect(await detail(id)).toMatchObject({
       status: 'open',
-      dateReopened: later(60_000),
-      actionBy: { email: owner.email }
+      dateReopened: later(60_000)
     });
     await set(id, 'resolved');
-    expect((await getIssue(project, id))!.dateReopened).toBeNull();
+    expect((await detail(id))!.dateReopened).toBeNull();
   });
 
   test('stays muted when it happens again', async () => {
@@ -345,7 +355,7 @@ describe('issues', () => {
     const { id } = await only();
     await set(id, 'muted');
     await run([[error('Late')]], { at: later(60_000) });
-    expect(await getIssue(project, id)).toMatchObject({
+    expect(await detail(id)).toMatchObject({
       status: 'muted',
       runCount: 2
     });
@@ -358,25 +368,150 @@ describe('issues', () => {
       .set({ dateExpires: ago(DAY) })
       .where(eq(schema.traces.id, traceId));
     const { id } = await only();
-    expect(await getIssue(project, id)).toMatchObject({
+    expect(await detail(id)).toMatchObject({
       runCount: 1,
       runs: []
     });
+  });
+
+  test('says where each run raised it, leaving out other alerts', async () => {
+    const late = {
+      ...error('3 days late', 'late'),
+      checks: [{ target: 'Days', value: 3 }]
+    };
+    await run([[error('Empty')], [late, error('2 days late', 'late')]]);
+    const issue = (await open()).find((i) => i.label.endsWith('late'))!;
+    const found = (await detail(issue.id))!;
+    expect(found.runs).toEqual([
+      expect.objectContaining({
+        alertCount: 2,
+        alerts: [
+          expect.objectContaining({
+            label: '3 days late',
+            checks: [{ target: 'Days', value: 3 }]
+          }),
+          expect.objectContaining({ label: '2 days late', checks: [] })
+        ]
+      })
+    ]);
+    expect(found).not.toHaveProperty('fingerprint');
+  });
+
+  test('counts the checks it leaves out', async () => {
+    const checks = Array.from({ length: 12 }, (_, value) => ({ value }));
+    await run([[{ ...error('Late'), checks }]]);
+    const { runs } = (await detail((await only()).id))!;
+    expect(runs[0].alerts[0]).toMatchObject({
+      checks: checks.slice(0, 10),
+      checkCount: 12
+    });
+  });
+
+  // 25 hours apart, so one of them is always on a different day to UTC.
+  test.each(['Pacific/Kiritimati', 'Pacific/Pago_Pago'])(
+    "counts runs by the project's day, including days without any: %s",
+    async (timezone) => {
+      const at = ago(3 * DAY);
+      await run([[error('Late')]], { at });
+      await run([[error('Late')]], { at });
+      const { id } = await only();
+      const { dailyRuns } = (await detail(id, { timezone }))!;
+      expect(dailyRuns).toHaveLength(DAYS_SHOWN);
+      const day = new Intl.DateTimeFormat('en-CA', { timeZone: timezone });
+      expect(dailyRuns.at(-1)!.date).toBe(day.format(NOW));
+      expect(dailyRuns.filter((d) => d.count > 0)).toEqual([
+        { date: day.format(at), count: 2 }
+      ]);
+    }
+  );
+
+  test('keeps what happened to it, newest first', async () => {
+    await run([[error('Late')]]);
+    const { id } = await only();
+    await set(id, 'muted');
+    await set(id, 'open');
+    await set(id, 'resolved');
+    // Already resolved, so nothing happened.
+    expect(await set(id, 'resolved')).toEqual([id]);
+    await set(id, 'open');
+    await set(id, 'resolved');
+    await run([[error('Late')]], { at: later(60_000) });
+
+    const { events } = (await detail(id))!;
+    expect(events.map((e) => [e.type, e.author?.email ?? null])).toEqual([
+      ['recurred', null],
+      ['resolved', owner.email],
+      ['reopened', owner.email],
+      ['resolved', owner.email],
+      ['unmuted', owner.email],
+      ['muted', owner.email]
+    ]);
+  });
+
+  test('comments can be deleted only by whoever wrote them', async () => {
+    await run([[error('Late')]]);
+    const { id } = await only();
+    const other = await seedUser();
+    expect(
+      await addComment(project, id, { body: 'On it', userId: owner.id })
+    ).toBe(true);
+    const [comment] = (await detail(id))!.events;
+    expect(comment).toMatchObject({
+      type: 'commented',
+      body: 'On it',
+      author: { email: owner.email },
+      mine: true
+    });
+    expect((await detail(id, { userId: other.id }))!.events[0].mine).toBe(
+      false
+    );
+
+    expect(await deleteComment(project, id, comment.id, other.id)).toBe(false);
+    expect((await detail(id))!.events).toHaveLength(1);
+    expect(await deleteComment(project, id, comment.id, owner.id)).toBe(true);
+    expect((await detail(id))!.events).toEqual([]);
+  });
+
+  test("a status change can't be deleted as if it were a comment", async () => {
+    await run([[error('Late')]]);
+    const { id } = await only();
+    await set(id, 'resolved');
+    const [event] = (await detail(id))!.events;
+    expect(await deleteComment(project, id, event.id, owner.id)).toBe(false);
+  });
+
+  test('comments outlast the account of whoever wrote them', async () => {
+    await run([[error('Late')]]);
+    const { id } = await only();
+    const leaver = await seedUser();
+    await addComment(project, id, { body: 'On it', userId: leaver.id });
+    await db.delete(schema.users).where(eq(schema.users.id, leaver.id));
+    expect((await detail(id))!.events).toMatchObject([
+      { body: 'On it', author: null, mine: false }
+    ]);
   });
 
   test("can't reach another project's issue", async () => {
     await run([[error('Late')]]);
     const { id } = await only();
     const other = await seedProject();
-    expect(await getIssue(other.id, id)).toBeNull();
+    expect(await detail(id, { from: other.id })).toBeNull();
     expect(
       await setIssueStatus(other.id, [id], {
         status: 'resolved',
-        note: null,
         userId: owner.id
       })
     ).toEqual([]);
-    expect((await only()).status).toBe('open');
+    expect(
+      await addComment(other.id, id, { body: 'On it', userId: owner.id })
+    ).toBe(false);
+    await addComment(project, id, { body: 'On it', userId: owner.id });
+    const { status, events } = (await detail(id))!;
+    expect(await deleteComment(other.id, id, events[0].id, owner.id)).toBe(
+      false
+    );
+    expect(status).toBe('open');
+    expect((await detail(id))!.events).toHaveLength(1);
   });
 
   test('deleting a trace takes it out of its issues', async () => {

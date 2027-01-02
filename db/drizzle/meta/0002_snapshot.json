@@ -1,5 +1,5 @@
 {
-  "id": "600adc55-fc63-439e-b288-670a789ca864",
+  "id": "f46fd66e-2384-4aa9-ae60-64527edf7c52",
   "prevId": "9d13b830-9df1-4071-b27e-ae33cfb874f6",
   "version": "7",
   "dialect": "postgresql",
@@ -952,6 +952,117 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.issue_events": {
+      "name": "issue_events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigint",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "issue_events_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "issue": {
+          "name": "issue",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "author": {
+          "name": "author",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "body": {
+          "name": "body",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "date_created": {
+          "name": "date_created",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "issue_events_issue_idx": {
+          "name": "issue_events_issue_idx",
+          "columns": [
+            {
+              "expression": "issue",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "date_created",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "issue_events_issue_issues_id_fk": {
+          "name": "issue_events_issue_issues_id_fk",
+          "tableFrom": "issue_events",
+          "tableTo": "issues",
+          "columnsFrom": ["issue"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "issue_events_author_users_id_fk": {
+          "name": "issue_events_author_users_id_fk",
+          "tableFrom": "issue_events",
+          "tableTo": "users",
+          "columnsFrom": ["author"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "issue_events_type_check": {
+          "name": "issue_events_type_check",
+          "value": "\"issue_events\".\"type\" IN ('commented', 'resolved', 'muted', 'unmuted', 'reopened', 'recurred')"
+        },
+        "issue_events_body_check": {
+          "name": "issue_events_body_check",
+          "value": "(\"issue_events\".\"type\" = 'commented') = (\"issue_events\".\"body\" IS NOT NULL)"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.issue_runs": {
       "name": "issue_runs",
       "schema": "",
@@ -1176,21 +1287,9 @@
           "primaryKey": false,
           "notNull": true
         },
-        "action_by": {
-          "name": "action_by",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "date_actioned": {
           "name": "date_actioned",
           "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "note": {
-          "name": "note",
-          "type": "text",
           "primaryKey": false,
           "notNull": false
         },
@@ -1253,15 +1352,6 @@
           "columnsFrom": ["project"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "issues_action_by_users_id_fk": {
-          "name": "issues_action_by_users_id_fk",
-          "tableFrom": "issues",
-          "tableTo": "users",
-          "columnsFrom": ["action_by"],
-          "columnsTo": ["id"],
-          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },
