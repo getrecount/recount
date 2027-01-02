@@ -15,6 +15,13 @@
       "when": 1797981257344,
       "tag": "0001_file_deletions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798859705305,
+      "tag": "0002_issues",
+      "breakpoints": true
     }
   ]
 }

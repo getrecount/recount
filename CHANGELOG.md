@@ -4,6 +4,17 @@ Changes to Recount: the API, dashboard, database and report generator. The forma
 
 ## Unreleased
 
+### Added
+
+- Issues: errors and warnings from traces are grouped on a project's new Issues page, where your team can resolve, mute or comment on them. Issues start from traces received after you upgrade. See [docs/alerts.md](docs/alerts.md).
+- Alert emails: rules in project settings choose who is emailed about which issues. Nobody is emailed until you add one. If you self-host, this needs [email set up](docs/self-hosting.md#email).
+- Span alerts take an optional `key`, so an alert stays one issue when its label varies.
+- Calculations take an optional `alertKey`, which says what their alerts are about, such as a supplier, so each is an issue of its own.
+
+### Fixed
+
+- Opening a link into another of your teams switches the sidebar to that team.
+
 ### Security
 
 - New lookup signing keys are RSA 3072 rather than 2048. If you self-host, existing keys keep working, but we recommend replacing yours: generate a new `LOOKUP_SIGNING_PRIVATE_KEY` with the command in `.env.example`, then run `docker compose -f docker-compose.prod.yml up -d` again (a plain restart keeps the old key).

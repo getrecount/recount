@@ -52,7 +52,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for running the tests and opening a pull 
 | `reports/`   | Report computation, scheduling and PDF rendering                               |
 | `calc/`      | The formula language for calculated fields, shared by the API and dashboard    |
 | `platform/`  | Storage, queue, scheduler and mail behind interfaces, so Recount runs anywhere |
-| `docs/`      | How portals, reports, audit records, plugins and self-hosting work             |
+| `docs/`      | How portals, reports, records, alerts, plugins and self-hosting work           |
 
 Recount can be extended with plugins, for the API and the dashboard: see [docs/plugins.md](docs/plugins.md).
 

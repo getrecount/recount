@@ -7,7 +7,7 @@
 // 2. The environment's rollups, with all the project's days locked. This is
 //    a barrier: any roll-up that read the deleted traces has finished, and
 //    later ones can't see them.
-// 3. Records, archived copies and exception-log rows, in bulk.
+// 3. Records, archived copies and exception-log rows, in bulk, and issues.
 // 4. A check for traces received by the cutoff but written since step 1
 //    (an ingest backlog); if any, the next run goes round again.
 //
@@ -28,6 +28,7 @@ import {
   traces
 } from './schema';
 import { col } from './rollups';
+import { purgeEnvironmentIssues } from './issues';
 import { deleteEnvironmentRecords } from './records';
 
 // Accepts both a plain connection and a transaction.
@@ -121,6 +122,7 @@ async function purge(
   if (!(await deleteExceptionLog(db, target, until, batches.rows))) {
     return false;
   }
+  await purgeEnvironmentIssues(db, target);
   return !(await hasTracesLeft(db, target));
 }
 

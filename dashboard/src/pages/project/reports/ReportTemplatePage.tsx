@@ -79,6 +79,7 @@ import type {
   TemplateDefinition
 } from '@/types/report';
 import { fieldClassName } from '@/components/fieldStyles';
+import { personName } from '@/utils/person';
 
 const inputClass = fieldClassName();
 
@@ -440,8 +441,7 @@ function ScheduleEditor({
                 checked={recipients.teamMembers.includes(member.id)}
                 onChange={(e) => toggleMember(member.id, e.target.checked)}
               />
-              {[member.firstName, member.lastName].filter(Boolean).join(' ') ||
-                member.email}
+              {personName(member)}
               <span className="text-text-muted">{member.email}</span>
             </label>
           ))}

@@ -1427,6 +1427,16 @@ describe('ingestSchema - calculations and formats', () => {
     expect(span.alerts).toEqual([{ label: 'Looks official', level: 'warn' }]);
   });
 
+  test.each([
+    ['x'.repeat(128), true],
+    ['', false],
+    ['x'.repeat(129), false]
+  ])('takes an alertKey of 1 to 128 characters', (alertKey, ok) => {
+    expect(tableWith({ calculations: [{ ...supply, alertKey }] }).success).toBe(
+      ok
+    );
+  });
+
   test('keeps the calculations as sent, not turned into sections', () => {
     const parsed = parseIngestBody({
       name: 'trace',

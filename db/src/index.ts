@@ -5,6 +5,14 @@ export * from './entitlements';
 export * from './recordValues';
 export * from './records';
 export * from './views';
+export * from './chunks';
+export {
+  alertsLock,
+  forgetTraceInIssues,
+  issueFingerprint,
+  spanOccurrences,
+  type Occurrence
+} from './issues';
 export {
   canonicalJson,
   archivePrefix,

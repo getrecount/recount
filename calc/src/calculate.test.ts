@@ -341,12 +341,27 @@ describe('alerts are opt-in', () => {
     expect(alert.label).toMatch(/…: 1 line doesn't match its formula$/);
   });
 
+  it('keys alerts by alertKey too, beside the calculation’s own key', () => {
+    const r = evaluateCalculation(
+      calc([...wrong, { key: 'b', formula: 'x(' }], {
+        alerts: 'warn',
+        alertKey: 'globex'
+      })
+    );
+    expect(r.key).toBe('estimate');
+    expect(r.alerts.map((a) => a.key)).toEqual([
+      'estimate:globex:mismatch',
+      'estimate:globex:unreadable'
+    ]);
+  });
+
   it('raises one alert per kind of problem when the calculation opts in', () => {
     const r = evaluateCalculation(
       calc([...wrong, { key: 'b', formula: 'x(' }], { alerts: 'warn' })
     );
     expect(r.alerts).toEqual([
       {
+        key: 'estimate:mismatch',
         label: "Estimate: 1 line doesn't match its formula",
         level: 'warn',
         origin: 'recount',
@@ -399,6 +414,7 @@ describe('alerts are opt-in', () => {
       evaluateCalculation(calc(lines, { notes, alerts: 'warn' })).alerts
     ).toEqual([
       {
+        key: 'estimate:unreadable',
         label: 'Estimate: 2 placeholders name nothing',
         level: 'warn',
         origin: 'recount',
@@ -446,6 +462,7 @@ describe('alerts are opt-in', () => {
     );
     expect(r.alerts).toEqual([
       {
+        key: 'estimate:expected',
         label: 'Estimate: 1 line differs from Billing system',
         level: 'warn',
         origin: 'recount',

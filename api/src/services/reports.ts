@@ -38,7 +38,6 @@ import {
   reportTemplates,
   reportRetentionFor,
   reports,
-  teamMembers,
   teams,
   UNLIMITED_ENTITLEMENTS,
   viewProblems,
@@ -76,6 +75,7 @@ import logger from './logger';
 import { nudgeReportWorker } from './reportWorker';
 import { presigningS3, s3 } from './s3';
 import { deleteFiles } from './storedFiles';
+import { onTheTeam } from './teamRecipients';
 
 const MAX_TEMPLATES_PER_PROJECT = 25;
 const MAX_TEMPLATE_NAME = 100;
@@ -815,29 +815,6 @@ export type ReportRecipients = {
   portalMembers: boolean;
   teamMembers: string[];
 };
-
-// Non-members are dropped rather than refused, so a template saved with
-// someone who has since left still saves. The worker re-checks on send.
-async function onTheTeam(
-  tx: Pick<typeof db, 'select'>,
-  team: string,
-  owner: string,
-  userIds: string[]
-): Promise<string[]> {
-  const unique = [...new Set(userIds)];
-  const others = unique.filter((id) => id !== owner);
-  const members =
-    others.length === 0
-      ? []
-      : await tx
-          .select({ user: teamMembers.user })
-          .from(teamMembers)
-          .where(
-            and(eq(teamMembers.team, team), inArray(teamMembers.user, others))
-          );
-  const onTeam = new Set([owner, ...members.map((m) => m.user)]);
-  return unique.filter((id) => onTeam.has(id));
-}
 
 // Soft delete: issued reports keep referencing the template. With
 // `deleteReports`, they go too, as in deleteReport. Refused while any is still

@@ -11,8 +11,8 @@ vi.mock('./database', async () =>
 vi.mock('./email', () => ({ sendReportDelivery: vi.fn() }));
 
 const { default: db } = await import('./database');
-const { createReportDeliveries, LEASE_MS, MAX_ATTEMPTS } =
-  await import('./reportDeliveries');
+const { LEASE_MS, MAX_ATTEMPTS } = await import('./emailOutbox');
+const { createReportDeliveries } = await import('./reportDeliveries');
 
 const send = vi.fn(async () => undefined);
 const { claim, sendDue } = createReportDeliveries({ db, send });

@@ -40,6 +40,12 @@ vi.mock('@/api/environmentPurges', () => ({
     .fn()
     .mockResolvedValue({ environments: ['staging'], purges: [] })
 }));
+vi.mock('@/api/alertRules', () => ({
+  getAlertRules: vi.fn().mockResolvedValue([])
+}));
+vi.mock('@/api/teams', () => ({
+  getTeamMembers: vi.fn().mockResolvedValue([])
+}));
 vi.mock('@/api/lookups', () => ({
   getLookups: vi.fn().mockResolvedValue([])
 }));

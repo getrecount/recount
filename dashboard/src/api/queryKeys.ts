@@ -303,6 +303,28 @@ export const queryKeys = {
     ] as const,
   ingestFailures: (teamSlug: string, projectSlug: string, page: number) =>
     ['teams', teamSlug, projectSlug, 'ingest-failures', { page }] as const,
+  // Lists, single issues and the sidebar's count alike.
+  projectIssues: (teamSlug: string, projectSlug: string) =>
+    ['teams', teamSlug, projectSlug, 'issues'] as const,
+  issues: (
+    teamSlug: string,
+    projectSlug: string,
+    status: string,
+    page: number
+  ) =>
+    [
+      ...queryKeys.projectIssues(teamSlug, projectSlug),
+      'list',
+      { status, page }
+    ] as const,
+  issue: (teamSlug: string, projectSlug: string, issueId: string) =>
+    [
+      ...queryKeys.projectIssues(teamSlug, projectSlug),
+      'detail',
+      issueId
+    ] as const,
+  alertRules: (teamSlug: string, projectSlug: string) =>
+    ['teams', teamSlug, projectSlug, 'alert-rules'] as const,
   traceGroups: (
     teamSlug: string,
     projectSlug: string,

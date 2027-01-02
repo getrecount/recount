@@ -12,7 +12,8 @@ import {
   visibleSpanCondition,
   visibleSpanOrders,
   withSpanVisibility,
-  type PortalTraceScope
+  type PortalTraceScope,
+  spansForPortal
 } from './spanVisibility';
 import { spans, traces } from './schema';
 import { insertTrace, testDatabase, type TestDb } from './testFixtures';
@@ -198,4 +199,19 @@ describe('withSpanVisibility', () => {
       }
     ]);
   });
+});
+
+it('leaves alert keys out of what a portal is sent', () => {
+  const sent = spansForPortal([
+    {
+      type: 'json',
+      name: 'Check',
+      alerts: [{ key: 'stock:globex', label: 'Out of date', level: 'warn' }]
+    },
+    { type: 'json', name: 'Quiet', alerts: null }
+  ]);
+  assert.deepEqual(
+    sent.map((s) => s.alerts),
+    [[{ label: 'Out of date', level: 'warn' }], null]
+  );
 });

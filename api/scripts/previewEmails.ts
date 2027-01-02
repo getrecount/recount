@@ -20,6 +20,7 @@ import ReportReadyEmail, {
 import ExportReadyEmail, {
   exportReadySubject
 } from '@/emails/ExportReadyEmail';
+import AlertEmail, { alertSubject } from '@/emails/AlertEmail';
 import SignInCodeEmail, { signInCodeSubject } from '@/emails/SignInCodeEmail';
 import EnvironmentPurgeCodeEmail, {
   environmentPurgeCodeSubject
@@ -63,7 +64,78 @@ const attention = [
   }
 ];
 
+const alertItems = [
+  {
+    issueId: '1',
+    kind: 'alert' as const,
+    level: 'error' as const,
+    label: 'Stock feed is out of date: Globex',
+    name: 'Stock sync',
+    environment: 'production',
+    reason: 'new' as const,
+    runs: 1,
+    url: 'https://example.com/issues/1'
+  },
+  {
+    issueId: '4',
+    kind: 'alert' as const,
+    level: 'error' as const,
+    label: 'Stock feed is out of date: Initech',
+    name: 'Stock sync',
+    environment: 'production',
+    reason: 'returned' as const,
+    runs: 38,
+    url: 'https://example.com/issues/4'
+  },
+  {
+    issueId: '2',
+    kind: 'ingest' as const,
+    level: 'error' as const,
+    label: 'Traces are being rejected',
+    name: 'Invoice processing',
+    environment: null,
+    reason: 'reopened' as const,
+    runs: 1204,
+    url: 'https://example.com/issues/2'
+  },
+  {
+    issueId: '3',
+    kind: 'alert' as const,
+    level: 'warn' as const,
+    label: 'Response due within 5 days',
+    name: 'Complaints',
+    environment: 'production',
+    reason: null,
+    runs: 6,
+    url: 'https://example.com/issues/3'
+  }
+];
+
+const alerts = {
+  projectName: 'Harbour & Pine',
+  issuesUrl: 'https://example.com/issues',
+  logoUrl: LOGO_URL
+};
+
 const PREVIEWS: Preview[] = [
+  {
+    name: 'alert',
+    description: 'One issue, to someone on an alert rule.',
+    from: 'Recount',
+    subject: alertSubject({
+      ...alerts,
+      items: alertItems.slice(0, 1),
+      total: 1
+    }),
+    element: AlertEmail({ ...alerts, items: alertItems.slice(0, 1), total: 1 })
+  },
+  {
+    name: 'alert-several',
+    description: 'Several issues at once, more than are listed.',
+    from: 'Recount',
+    subject: alertSubject({ ...alerts, items: alertItems, total: 14 }),
+    element: AlertEmail({ ...alerts, items: alertItems, total: 14 })
+  },
   {
     name: 'sign-in-code',
     description: 'The code to sign in with.',

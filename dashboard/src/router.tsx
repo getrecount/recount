@@ -28,6 +28,8 @@ import ManagementPage from '@/pages/ManagementPage';
 import ProjectPage from './pages/ProjectPage';
 import PortalsPage from '@/pages/PortalsPage';
 import PortalAccessPage from '@/pages/PortalAccessPage';
+import IssuePage from '@/pages/project/IssuePage';
+import IssuesPage from '@/pages/project/IssuesPage';
 import IngestFailuresPage from '@/pages/project/IngestFailuresPage';
 import SummariesPage from '@/pages/project/SummariesPage';
 import SettingsPage from '@/pages/project/SettingsPage';
@@ -177,6 +179,7 @@ const PAGE_LABELS: Record<string, string> = {
   portals: 'Portals',
   // The user's own /-/portals, as against a team's /<team>/-/portals.
   'portal-access': 'Portal access',
+  issues: 'Issues',
   'ingest-failures': 'Ingest failures',
   reports: 'Reports',
   labels: 'Report labels',
@@ -638,6 +641,18 @@ const projectIngestFailuresRoute = createRoute({
   component: IngestFailuresPage
 });
 
+const projectIssuesRoute = createRoute({
+  getParentRoute: () => projectRoute,
+  path: 'issues',
+  component: IssuesPage
+});
+
+const projectIssueRoute = createRoute({
+  getParentRoute: () => projectRoute,
+  path: 'issues/$issueId',
+  component: IssuePage
+});
+
 const projectSummariesRoute = createRoute({
   getParentRoute: () => projectRoute,
   path: 'summaries',
@@ -767,6 +782,8 @@ const appRouteTree = rootRoute.addChildren([
         projectSettingsRoute,
         projectKeysRoute,
         projectMembersRoute,
+        projectIssuesRoute,
+        projectIssueRoute,
         projectIngestFailuresRoute,
         projectSummariesRoute,
         projectReportsRoute,

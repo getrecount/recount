@@ -113,6 +113,14 @@ export function TeamProvider({ children }: { children: React.ReactNode }) {
 
   const teams = useMemo(() => teamsQuery.data ?? [], [teamsQuery.data]);
 
+  // A link into another team, such as from an email, switches to it.
+  const urlTeamSlug = getPortalTeamSlug()
+    ? undefined
+    : teams.find((t) => t.slug === location.pathname.split('/')[1])?.slug;
+  if (urlTeamSlug && urlTeamSlug !== activeTeamSlug) {
+    setActiveTeamSlug(urlTeamSlug);
+  }
+
   const activeTeam = useMemo((): Team | null => {
     if (teams.length === 0) {
       return null;
@@ -124,11 +132,14 @@ export function TeamProvider({ children }: { children: React.ReactNode }) {
   }, [teams, activeTeamSlug]);
 
   useEffect(() => {
-    if (!activeTeam || initialNavigatedRef.current) {
+    if (!activeTeam) {
+      return;
+    }
+    localStorage.setItem(STORAGE_KEY, activeTeam.slug);
+    if (initialNavigatedRef.current) {
       return;
     }
     initialNavigatedRef.current = true;
-    localStorage.setItem(STORAGE_KEY, activeTeam.slug);
     if (
       initialPathnameRef.current === '/' ||
       initialPathnameRef.current === ''

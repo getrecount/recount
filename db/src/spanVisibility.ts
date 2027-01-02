@@ -165,14 +165,26 @@ export function withSpanVisibility<S extends SpanVisibilityInput>(
   }));
 }
 
-// Strips check results from lines that didn't opt into alerts, and links to
-// spans the portal can't see. Every path that sends span bodies to a portal
-// goes through here.
+function withoutAlertKeys<S extends { alerts?: unknown }>(span: S): S {
+  return Array.isArray(span.alerts)
+    ? { ...span, alerts: span.alerts.map(({ key: _key, ...alert }) => alert) }
+    : span;
+}
+
+// Strips check results from lines that didn't opt into alerts, links to spans
+// the portal can't see, and alert keys, which are the team's own. Every path
+// that sends span bodies to a portal goes through here.
 export function spansForPortal<
-  S extends { type: string; name: string; input?: unknown; output?: unknown }
+  S extends {
+    type: string;
+    name: string;
+    input?: unknown;
+    output?: unknown;
+    alerts?: unknown;
+  }
 >(visible: S[]): S[] {
   const names = new Set(visible.map((s) => s.name));
-  return visible.map((span) =>
+  return visible.map(withoutAlertKeys).map((span) =>
     span.type === 'table'
       ? {
           ...span,

@@ -453,6 +453,7 @@ describe('persistIngestedTrace - calculations', () => {
     });
     expect(span.alerts).toEqual([
       {
+        key: 'estimate:mismatch',
         label: "Estimate: 1 line doesn't match its formula",
         level: 'warn',
         status: 'warn',

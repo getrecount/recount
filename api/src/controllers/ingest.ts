@@ -65,6 +65,8 @@ const spanAlertCheck = z.object({
 });
 
 const spanAlert = z.object({
+  // Identifies the issue in place of the label, which can then vary.
+  key: z.string().min(1).max(128).optional(),
   label: z.string().max(128).optional(),
   level: z.enum(['warn', 'error']),
   checks: z.array(spanAlertCheck).min(1).max(200).optional()

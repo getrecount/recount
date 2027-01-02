@@ -1463,3 +1463,205 @@ export const ingestFailuresRelations = relations(ingestFailures, ({ one }) => ({
     references: [projects.id]
   })
 }));
+
+// The same alert recurring: one row per project, environment, workflow, level
+// and alert key. Kind 'ingest' is for a workflow whose traces are being
+// rejected. Outlives its traces. See docs/alerts.md.
+export const issues = pgTable(
+  'issues',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    project: uuid('project')
+      .references(() => projects.id, { onDelete: 'cascade' })
+      .notNull(),
+    // Hash of what identifies it: the parts can be too long to index together.
+    fingerprint: text('fingerprint').notNull(),
+    kind: text('kind').$type<'alert' | 'ingest'>().notNull().default('alert'),
+    environment: text('environment'),
+    // The workflow (trace name).
+    name: text('name').notNull(),
+    level: text('level').$type<'warn' | 'error'>().notNull(),
+    // As last seen: it can change while the alert's key stays the same.
+    label: text('label').notNull(),
+    status: text('status')
+      .$type<'open' | 'resolved' | 'muted'>()
+      .notNull()
+      .default('open'),
+    runCount: integer('run_count').notNull().default(1),
+    firstSeen: timestamp('first_seen', { withTimezone: true }).notNull(),
+    lastSeen: timestamp('last_seen', { withTimezone: true }).notNull(),
+    // When someone last changed its status.
+    dateActioned: timestamp('date_actioned', { withTimezone: true }),
+    // When it happened again after being resolved, until its status is changed.
+    dateReopened: timestamp('date_reopened', { withTimezone: true })
+  },
+  (t) => [
+    uniqueIndex('issues_project_fingerprint_unique').on(
+      t.project,
+      t.fingerprint
+    ),
+    // Leaves out lastSeen, which every run updates: indexing it would make each
+    // of those rewrite every index (no HOT updates).
+    index('issues_project_status_idx').on(t.project, t.status),
+    check('issues_kind_check', sql`${t.kind} IN ('alert', 'ingest')`),
+    check('issues_level_check', sql`${t.level} IN ('warn', 'error')`),
+    check(
+      'issues_status_check',
+      sql`${t.status} IN ('open', 'resolved', 'muted')`
+    )
+  ]
+);
+
+// What's happened to an issue besides its runs, and what people said about it.
+export const issueEvents = pgTable(
+  'issue_events',
+  {
+    id: bigint('id', { mode: 'number' })
+      .primaryKey()
+      .generatedAlwaysAsIdentity(),
+    issue: uuid('issue')
+      .references(() => issues.id, { onDelete: 'cascade' })
+      .notNull(),
+    // 'recurred' reopens a resolved issue by itself; the rest are by people.
+    type: text('type')
+      .$type<
+        'commented' | 'resolved' | 'muted' | 'unmuted' | 'reopened' | 'recurred'
+      >()
+      .notNull(),
+    // Null if it recurred, or once their account is gone.
+    author: uuid('author').references(() => users.id, { onDelete: 'set null' }),
+    body: text('body'),
+    dateCreated: timestamp('date_created', { withTimezone: true })
+      .notNull()
+      .defaultNow()
+  },
+  (t) => [
+    index('issue_events_issue_idx').on(t.issue, t.dateCreated),
+    check(
+      'issue_events_type_check',
+      sql`${t.type} IN ('commented', 'resolved', 'muted', 'unmuted', 'reopened', 'recurred')`
+    ),
+    check(
+      'issue_events_body_check',
+      sql`(${t.type} = 'commented') = (${t.body} IS NOT NULL)`
+    )
+  ]
+);
+
+// Each run an issue affected. Rejected traces have no trace to point at.
+export const issueRuns = pgTable(
+  'issue_runs',
+  {
+    id: bigint('id', { mode: 'number' })
+      .primaryKey()
+      .generatedAlwaysAsIdentity(),
+    issue: uuid('issue')
+      .references(() => issues.id, { onDelete: 'cascade' })
+      .notNull(),
+    trace: uuid('trace').references(() => traces.id, { onDelete: 'cascade' }),
+    // Why the run is news, or null if the issue was already ongoing.
+    reason: text('reason').$type<'new' | 'reopened' | 'returned'>(),
+    // Not yet considered for an email.
+    pending: boolean('pending').notNull().default(false),
+    dateCreated: timestamp('date_created', { withTimezone: true }).notNull()
+  },
+  (t) => [
+    index('issue_runs_issue_idx').on(t.issue, t.dateCreated),
+    // Trace first, so it also serves deleting a trace.
+    uniqueIndex('issue_runs_trace_issue_unique').on(t.trace, t.issue),
+    index('issue_runs_pending_idx')
+      .on(t.issue)
+      .where(sql`${t.pending}`),
+    check(
+      'issue_runs_reason_check',
+      sql`${t.reason} IN ('new', 'reopened', 'returned')`
+    )
+  ]
+);
+
+// Which issues are emailed about, to its alertRuleRecipients. Null environments
+// or workflows means all.
+export const alertRules = pgTable(
+  'alert_rules',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    project: uuid('project')
+      .references(() => projects.id, { onDelete: 'cascade' })
+      .notNull(),
+    // 'warn' includes errors.
+    level: text('level').$type<'warn' | 'error'>().notNull(),
+    environments: text('environments').array(),
+    workflows: text('workflows').array(),
+    // 'new': when an issue starts, or comes back. 'every': every affected run.
+    frequency: text('frequency').$type<'new' | 'every'>().notNull(),
+    dateCreated: timestamp('date_created', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    dateUpdated: timestamp('date_updated', { withTimezone: true })
+      .notNull()
+      .defaultNow()
+  },
+  (t) => [
+    index('alert_rules_project_idx').on(t.project),
+    check('alert_rules_level_check', sql`${t.level} IN ('warn', 'error')`),
+    check(
+      'alert_rules_frequency_check',
+      sql`${t.frequency} IN ('new', 'every')`
+    ),
+    // An empty list would match nothing.
+    check(
+      'alert_rules_environments_check',
+      sql`cardinality(${t.environments}) > 0`
+    ),
+    check('alert_rules_workflows_check', sql`cardinality(${t.workflows}) > 0`)
+  ]
+);
+
+// Anyone who has left the team is skipped when emails are queued.
+export const alertRuleRecipients = pgTable(
+  'alert_rule_recipients',
+  {
+    rule: uuid('rule')
+      .references(() => alertRules.id, { onDelete: 'cascade' })
+      .notNull(),
+    user: uuid('user')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull()
+  },
+  (t) => [
+    primaryKey({ columns: [t.rule, t.user] }),
+    index('alert_rule_recipients_user_idx').on(t.user)
+  ]
+);
+
+// Alert emails, one per recipient. Sent as report_deliveries are
+// (api/src/services/emailOutbox.ts), which relies on the shared columns.
+export const alertEmails = pgTable(
+  'alert_emails',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    project: uuid('project')
+      .references(() => projects.id, { onDelete: 'cascade' })
+      .notNull(),
+    user: uuid('user')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    email: text('email').notNull(),
+    payload: jsonb('payload').notNull(),
+    status: reportDeliveryStatus('status').notNull().default('pending'),
+    attempts: integer('attempts').notNull().default(0),
+    // Also the claim lease.
+    nextAttemptAt: timestamp('next_attempt_at', { withTimezone: true }),
+    errorMessage: text('error_message'),
+    dateSent: timestamp('date_sent', { withTimezone: true }),
+    dateCreated: timestamp('date_created', { withTimezone: true })
+      .notNull()
+      .defaultNow()
+  },
+  (t) => [
+    index('alert_emails_project_idx').on(t.project, t.dateCreated),
+    index('alert_emails_pending_idx')
+      .on(t.dateCreated)
+      .where(sql`${t.status} = 'pending'`)
+  ]
+);

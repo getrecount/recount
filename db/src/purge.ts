@@ -2,12 +2,15 @@ import { Pool } from 'pg';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { PgDatabase } from 'drizzle-orm/pg-core';
-import { and, eq, inArray, isNotNull, lt, or, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
 import type { S3Client } from '@aws-sdk/client-s3';
 import { createS3Client } from 'platform/s3';
 
 import {
+  alertEmails,
   ingestFailures,
+  issueRuns,
+  issues,
   projectExceptionLog,
   projectSummaryDays,
   projectTraceSummaries,
@@ -41,6 +44,9 @@ const MAX_ROLLUP_WAIT = '3 days';
 // Longest reportable period (12 months) plus its comparison period, plus a
 // month's slack.
 const ROLLUP_RETENTION = '25 months';
+
+// Sent alert emails, and runs of rejected traces (the rest go with their trace).
+const ALERT_RETENTION = '30 days';
 
 // date_expires is a zoneless UTC timestamp, so compare to UTC now rather than
 // the session's TimeZone.
@@ -161,6 +167,24 @@ export async function purgeExpiredReportFiles(
   return purged;
 }
 
+export async function purgeOldIssues(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  db: PgDatabase<any, any, any>
+): Promise<number> {
+  const alertCutoff = sql`now() - ${ALERT_RETENTION}::interval`;
+  await db.delete(alertEmails).where(lt(alertEmails.dateCreated, alertCutoff));
+  await db
+    .delete(issueRuns)
+    .where(
+      and(isNull(issueRuns.trace), lt(issueRuns.dateCreated, alertCutoff))
+    );
+  const deleted = await db
+    .delete(issues)
+    .where(lt(issues.lastSeen, sql`now() - ${ROLLUP_RETENTION}::interval`))
+    .returning({ id: issues.id });
+  return deleted.length;
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function runPurge(db: NodePgDatabase<any>) {
   const now = new Date();
@@ -239,6 +263,8 @@ export async function runPurge(db: NodePgDatabase<any>) {
       .where(lt(projectSummaryDays.date, rollupCutoff))
   ]);
 
+  const deletedIssues = await purgeOldIssues(db);
+
   // Separate so an S3 problem can't stop the database purge, or vice versa.
   // Errors are thrown once everything else has run, so the run still fails.
   const problems: string[] = [];
@@ -279,7 +305,7 @@ export async function runPurge(db: NodePgDatabase<any>) {
   console.log(
     `Purged ${deletedTraces.rows[0]?.n ?? 0} traces, ${deletedSandbox.length} sandbox traces, ` +
       `${deletedFailures.length} ingest failures, ${deletedSummaries.rowCount ?? 0} trace summaries, ` +
-      `${deletedExceptions.rowCount ?? 0} exception-log rows, ${deletedRecords} records, ` +
+      `${deletedExceptions.rowCount ?? 0} exception-log rows, ${deletedIssues} issues, ${deletedRecords} records, ` +
       `${droppedPartitions.length} record partitions, ${deletedSets.records} records of ` +
       `${deletedSets.sets} deleted record sets, files of ${expiredReports} expired reports, ` +
       `${expiredArchive} archived traces, ${rewrittenBundles} archive bundles rewritten, ` +

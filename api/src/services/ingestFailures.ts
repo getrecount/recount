@@ -3,6 +3,7 @@ import { ingestFailures } from 'db';
 
 import db from './database';
 import type { DbInstance } from './ingest';
+import { recordRejectedTrace } from './issueRecorder';
 import { buildPaginationMeta } from '../utils/buildSuccessResponse';
 
 const PAGE_SIZE = 20;
@@ -25,12 +26,22 @@ export async function recordIngestFailure(
   dbInstance: DbInstance,
   input: RecordFailureInput
 ) {
-  await dbInstance.insert(ingestFailures).values({
-    project: input.projectId,
-    traceName: input.traceName,
-    errors: input.errors,
-    sandbox: input.sandbox,
-    dateExpires: input.dateExpires
+  await dbInstance.transaction(async (tx) => {
+    await tx.insert(ingestFailures).values({
+      project: input.projectId,
+      traceName: input.traceName,
+      errors: input.errors,
+      sandbox: input.sandbox,
+      dateExpires: input.dateExpires
+    });
+    if (!input.sandbox) {
+      await recordRejectedTrace(
+        tx,
+        input.projectId,
+        input.traceName,
+        new Date()
+      );
+    }
   });
 }
 

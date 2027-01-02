@@ -617,6 +617,7 @@ function alertsFor(
   textProblems: string[]
 ): CalculationAlert[] {
   const title = calc.title ?? calc.key;
+  const about = calc.alertKey ? `${calc.key}:${calc.alertKey}` : calc.key;
   const alerts: CalculationAlert[] = [];
   const lineLevel = (line: Line) => lineAlertLevel(line, calc);
   // Fits the 128-char alert label by shortening the title, never the problem.
@@ -635,6 +636,7 @@ function alertsFor(
     .filter(({ line, result }) => result.status === 'fail' && lineLevel(line));
   if (failed.length > 0) {
     alerts.push({
+      key: `${about}:mismatch`,
       label: titled(
         `${failed.length} line${failed.length === 1 ? " doesn't" : "s don't"} match ${failed.length === 1 ? 'its formula' : 'their formulas'}`
       ),
@@ -693,6 +695,7 @@ function alertsFor(
       .filter(Boolean)
       .join(', ');
     alerts.push({
+      key: `${about}:unreadable`,
       label: titled(what),
       level:
         broken.length > 0
@@ -729,6 +732,7 @@ function alertsFor(
       )
     ];
     alerts.push({
+      key: `${about}:expected`,
       label: titled(
         `${differing.length} line${differing.length === 1 ? ' differs' : 's differ'} from ${sources.length === 1 ? sources[0] : 'other systems'}`
       ),

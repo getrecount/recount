@@ -75,6 +75,9 @@ export type Calculation = {
   places?: number;
   tolerance?: Tolerance;
   alerts?: 'none' | AlertLevel;
+  // What its alerts are about, such as a supplier: each is an issue of its own.
+  // The key can't say, as record sets find the calculation by it.
+  alertKey?: string;
   columnLabels?: Partial<
     Record<
       'charge' | 'quantity' | 'rate' | 'amount' | 'step' | 'working' | 'value',
@@ -132,6 +135,8 @@ export type LineResult = {
 export type Coverage = Record<CheckStatus, number>;
 
 export type CalculationAlert = {
+  // Stays the same as the label's counts change, so its runs are one issue.
+  key: string;
   label: string;
   level: AlertLevel;
   origin: 'recount';

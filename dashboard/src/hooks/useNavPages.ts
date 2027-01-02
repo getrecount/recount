@@ -3,6 +3,7 @@ import {
   BarChart2,
   Building2,
   ChartNoAxesGantt,
+  CircleAlert,
   DoorOpen,
   FileText,
   FlaskConical,
@@ -118,6 +119,13 @@ export function useProjectPages(
   }
 
   pages.push(
+    {
+      key: 'issues',
+      name: 'Issues',
+      icon: CircleAlert,
+      tip: 'Errors and warnings from your traces, to resolve or mute',
+      link: linkOptions({ to: '/$teamId/$projectSlug/issues', params })
+    },
     {
       key: 'summaries',
       name: 'Summaries',
