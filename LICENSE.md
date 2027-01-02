@@ -6,7 +6,7 @@ FSL-1.1-ALv2
 
 ## Notice
 
-Copyright 2026 Refactor Labs Pty Ltd
+Copyright 2026-2027 Refactor Labs Pty Ltd
 
 ## Terms and Conditions
 
