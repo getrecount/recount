@@ -2,6 +2,7 @@ import * as Sentry from '@sentry/node';
 import { ZodError } from 'zod';
 
 import ApiError from './ApiError';
+import requestErrorStatus from './utils/requestErrorStatus';
 import scrubUrl from './utils/scrubUrl';
 
 // Loaded with `--import`: under ESM, Sentry must be set up before Express and
@@ -82,7 +83,11 @@ export function tracesSampler(context: SamplingContext): number {
 
 // Errors the API answers with a 4xx on purpose aren't worth reporting.
 export function shouldReportError(error: Error): boolean {
-  return !(error instanceof ApiError) && !(error instanceof ZodError);
+  return (
+    !(error instanceof ApiError) &&
+    !(error instanceof ZodError) &&
+    requestErrorStatus(error) === null
+  );
 }
 
 Sentry.init({

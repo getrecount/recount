@@ -14,10 +14,12 @@ Changes to Recount: the API, dashboard, database and report generator. The forma
 ### Fixed
 
 - Opening a link into another of your teams switches the sidebar to that team.
+- The API answers malformed JSON with a 400 rather than a 500.
 
 ### Security
 
 - When a request body is too large, the API no longer logs the URL's query string or invitation token.
+- When a request body is malformed JSON, the API no longer logs the body.
 - New lookup signing keys are RSA 3072 rather than 2048. If you self-host, existing keys keep working, but we recommend replacing yours: generate a new `LOOKUP_SIGNING_PRIVATE_KEY` with the command in `.env.example`, then run `docker compose -f docker-compose.prod.yml up -d` again (a plain restart keeps the old key).
 
 ## 1.0.0 - 2026-12-23

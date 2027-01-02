@@ -8,7 +8,11 @@ import {
   type Mock
 } from 'vitest';
 import { z } from 'zod';
-import type { NextFunction, Request, Response } from 'express';
+import express, {
+  type NextFunction,
+  type Request,
+  type Response
+} from 'express';
 
 const mockEnqueueIngestMessage = vi.hoisted(() => vi.fn(async () => {}));
 
@@ -148,6 +152,64 @@ describe('errorResponse', () => {
     );
     expect(mockEnqueueIngestMessage).not.toHaveBeenCalled();
   });
+
+  // Through a real app, for the errors Express and body-parser really raise.
+  test.each([
+    {
+      name: 'malformed JSON',
+      path: '/items/1?key=s3cr3t',
+      headers: { 'content-type': 'application/json' },
+      error: { status: 400, message: 'Bad request' },
+      reason: 'entity.parse.failed'
+    },
+    {
+      name: 'an unsupported charset',
+      path: '/items/1',
+      headers: { 'content-type': 'application/json; charset=x-unknown' },
+      error: { status: 415, message: 'Unsupported Media Type' },
+      reason: 'charset.unsupported'
+    },
+    {
+      name: 'a URL that cannot be decoded',
+      path: '/items/%zz',
+      headers: { 'content-type': 'text/plain' },
+      error: { status: 400, message: 'Bad request' },
+      reason: 'URIError'
+    }
+  ])(
+    'refuses $name without logging the body',
+    async ({ path, headers, error, reason }) => {
+      const warn = vi.spyOn(logger, 'warn').mockReturnValue(logger);
+      const logError = vi.spyOn(logger, 'error').mockReturnValue(logger);
+      const app = express();
+      app.use(express.json());
+      app.post('/items/:id', (_req, res) => {
+        res.sendStatus(200);
+      });
+      app.use(errorResponse);
+      const server = app.listen(0);
+      await new Promise((resolve) => server.once('listening', resolve));
+      try {
+        const { port } = server.address() as { port: number };
+        const response = await fetch(`http://localhost:${port}${path}`, {
+          method: 'POST',
+          headers,
+          body: '{"password": s3cr3t}'
+        });
+        expect(response.status).toBe(error.status);
+        expect(await response.json()).toEqual({ error });
+      } finally {
+        server.close();
+      }
+      expect(warn.mock.calls).toEqual([
+        [
+          'Rejected unreadable request',
+          { path: path.split('?')[0], status: error.status, reason }
+        ]
+      ]);
+      expect(logError).not.toHaveBeenCalled();
+    }
+  );
 
   test("responds with an internal server error if an error that isn't a ApiError error is passed in", () => {
     errorResponse(

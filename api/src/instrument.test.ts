@@ -89,5 +89,16 @@ describe('shouldReportError', () => {
       false
     );
     expect(shouldReportError(new ZodError([]))).toBe(false);
+    expect(
+      shouldReportError(
+        Object.assign(new Error('too big'), { type: 'entity.too.large' })
+      )
+    ).toBe(false);
+  });
+
+  test('reports a 4xx from another service, which is our mistake', () => {
+    expect(
+      shouldReportError(Object.assign(new Error('Forbidden'), { status: 403 }))
+    ).toBe(true);
   });
 });

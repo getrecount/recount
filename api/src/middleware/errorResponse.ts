@@ -1,17 +1,13 @@
+import { STATUS_CODES } from 'node:http';
+
 import { type NextFunction, type Request, type Response } from 'express';
 import { ZodError } from 'zod';
 
 import ApiError from '@/ApiError';
 import logger from '@/services/logger';
 import { enqueueIngestMessage } from '@/services/ingestQueue';
+import requestErrorStatus from '@/utils/requestErrorStatus';
 import scrubUrl from '@/utils/scrubUrl';
-
-// body-parser throws this rather than an ApiError (as does checkQuota), so
-// it needs its own check to avoid a 500.
-function isPayloadTooLargeError(err: Error): boolean {
-  const { type, status } = err as Error & { type?: string; status?: number };
-  return type === 'entity.too.large' || status === 413;
-}
 
 export default function errorResponse(
   err: Error,
@@ -28,7 +24,8 @@ export default function errorResponse(
     });
     return;
   }
-  if (isPayloadTooLargeError(err)) {
+  const requestStatus = requestErrorStatus(err);
+  if (requestStatus === 413) {
     // Set even on a 413: authApiKey runs before the body parser.
     if (req.recountProject?.id) {
       const dateExpires = new Date();
@@ -52,6 +49,23 @@ export default function errorResponse(
       error: {
         status: 413,
         message: 'Payload too large'
+      }
+    });
+    return;
+  }
+  if (requestStatus !== null) {
+    // Not `err` itself: body-parser puts the whole body on it, and quotes it in
+    // the message.
+    logger.warn('Rejected unreadable request', {
+      path: scrubUrl(req.originalUrl),
+      status: requestStatus,
+      reason: (err as Error & { type?: string }).type ?? err.name
+    });
+    res.status(requestStatus).send({
+      error: {
+        status: requestStatus,
+        message:
+          requestStatus === 400 ? 'Bad request' : STATUS_CODES[requestStatus]
       }
     });
     return;
