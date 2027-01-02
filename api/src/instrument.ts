@@ -98,7 +98,6 @@ Sentry.init({
   tracesSampler,
   // Streamed traces, the default, skip beforeSendTransaction and its scrubbing.
   traceLifecycle: 'static',
-  debug: process.env.NODE_ENV !== 'production',
   beforeSend: scrubRequest,
   beforeSendTransaction: scrubRequest
 });
