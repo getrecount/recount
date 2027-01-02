@@ -60,6 +60,12 @@ export function spanOccurrences(spans: SpanWithAlerts[]): Occurrence[] {
 export const alertsLock = (projectId: string): SQL =>
   sql`hashtext(${`alerts:${projectId}`})`;
 
+// Otherwise an email being queued now could quote a trace once it's gone.
+const lockEmails = (tx: Db, projectId: string) =>
+  tx.execute(
+    sql`SELECT pg_advisory_xact_lock_shared(${alertsLock(projectId)})`
+  );
+
 // Call before deleting the trace, which cascades to its issue_runs, and before
 // forgetTraceInRollups: ingest locks issues before days. An issue only this
 // trace had goes with it, and its labels go from the rest and from emails.
@@ -68,10 +74,7 @@ export async function forgetTraceInIssues(
   projectId: string,
   traceId: string
 ): Promise<void> {
-  // Otherwise an email being queued now could quote the trace once it's gone.
-  await tx.execute(
-    sql`SELECT pg_advisory_xact_lock_shared(${alertsLock(projectId)})`
-  );
+  await lockEmails(tx, projectId);
   // Before its issues, as purge does: if it's deleting the trace now, this waits
   // and finds nothing.
   const [trace] = await tx
@@ -123,34 +126,60 @@ export async function forgetTraceInIssues(
       .where(inArray(issues.id, chunk));
   }
 
-  // Without a key the label is what its runs share, so it isn't this trace's.
-  const erased = new Map<string, { key: string; labels: Set<string> }>();
-  for (const occurrence of await occurrencesOf(tx, traceId)) {
-    if (occurrence.key !== occurrence.label) {
-      const print = issueFingerprint({ kind: 'alert', ...trace }, occurrence);
-      const entry = erased.get(print) ?? {
-        key: occurrence.key,
-        labels: new Set()
-      };
-      entry.labels.add(occurrence.label);
-      erased.set(print, entry);
+  const labels = await relabel(tx, left, { ...trace, id: traceId });
+  await eraseFromEmails(
+    tx,
+    projectId,
+    sql`item->>'issueId' IN (
+      SELECT jsonb_array_elements_text(${JSON.stringify([...gone, ...labels.keys()])}::jsonb)
+    )`,
+    ({ issueId, label }) => {
+      if (gone.has(issueId)) {
+        return null;
+      }
+      const change = labels.get(issueId);
+      return change?.from.has(label) ? change.to : label;
+    }
+  );
+}
+
+type Relabelled = { from: Set<string>; to: string };
+
+// Takes the trace's labels off issues that carry on without it. Returns, by
+// issue, the labels it gave and what to say instead.
+async function relabel(
+  tx: Db,
+  left: Pick<IssueRow, 'id' | 'fingerprint' | 'label'>[],
+  trace: { id: string; name: string; environment: string | null }
+): Promise<Map<string, Relabelled>> {
+  const given = new Map<string, { key: string; labels: Set<string> }>();
+  for (const occurrence of await occurrencesOf(tx, trace.id)) {
+    const { key, label } = occurrence;
+    // Without a key the label is what its runs share, so it isn't this trace's.
+    if (key !== label) {
+      const fingerprint = issueFingerprint(
+        { kind: 'alert', ...trace },
+        occurrence
+      );
+      const entry = given.get(fingerprint) ?? { key, labels: new Set() };
+      entry.labels.add(label);
+      given.set(fingerprint, entry);
     }
   }
-  const relabelled = new Map<string, { from: Set<string>; to: string }>();
+  const changes = new Map<string, Relabelled>();
   for (const issue of left) {
-    const entry = erased.get(issue.fingerprint);
+    const entry = given.get(issue.fingerprint);
     if (!entry) {
       continue;
     }
     let to = issue.label;
     if (entry.labels.has(to)) {
-      to =
-        (await latestLabel(tx, issue, { ...trace, id: traceId })) ?? entry.key;
+      to = (await latestLabel(tx, issue, trace)) ?? entry.key;
       await tx.update(issues).set({ label: to }).where(eq(issues.id, issue.id));
     }
-    relabelled.set(issue.id, { from: entry.labels, to });
+    changes.set(issue.id, { from: entry.labels, to });
   }
-  await eraseFromEmails(tx, projectId, gone, relabelled);
+  return changes;
 }
 
 async function occurrencesOf(tx: Db, traceId: string): Promise<Occurrence[]> {
@@ -191,14 +220,16 @@ async function latestLabel(
   )?.label;
 }
 
-// Sent or not. One left with nothing to say is deleted.
+type EmailItem = { issueId: string; label: string; environment: string | null };
+
+// Rewrites emails with an item that matches, sent or not. `labelFor` gives each
+// item's label, or null to take it out; an email left with none is deleted.
 async function eraseFromEmails(
   tx: Db,
   projectId: string,
-  gone: Set<string>,
-  relabelled: Map<string, { from: Set<string>; to: string }>
+  matches: SQL,
+  labelFor: (item: EmailItem) => string | null
 ): Promise<void> {
-  const ids = JSON.stringify([...gone, ...relabelled.keys()]);
   const quoting = await tx
     .select({ id: alertEmails.id, payload: alertEmails.payload })
     .from(alertEmails)
@@ -207,38 +238,34 @@ async function eraseFromEmails(
         eq(alertEmails.project, projectId),
         sql`EXISTS (
           SELECT 1 FROM jsonb_array_elements(${alertEmails.payload}->'items') item
-          WHERE item->>'issueId' IN (SELECT jsonb_array_elements_text(${ids}::jsonb))
+          WHERE ${matches}
         )`
       )
     )
     .orderBy(asc(alertEmails.id));
   for (const { id, payload } of quoting) {
     const { items, total, ...rest } = payload as {
-      items: { issueId: string; label: string }[];
+      items: EmailItem[];
       total: number;
     };
-    const kept = items
-      .filter((item) => !gone.has(item.issueId))
-      .map((item) => {
-        const change = relabelled.get(item.issueId);
-        return change?.from.has(item.label)
-          ? { ...item, label: change.to }
-          : item;
-      });
+    const kept = items.flatMap((item) => {
+      const label = labelFor(item);
+      return label === null ? [] : [{ ...item, label }];
+    });
     if (kept.length === 0) {
       await tx.delete(alertEmails).where(eq(alertEmails.id, id));
-    } else {
-      await tx
-        .update(alertEmails)
-        .set({
-          payload: {
-            ...rest,
-            items: kept,
-            total: total - (items.length - kept.length)
-          }
-        })
-        .where(eq(alertEmails.id, id));
+      continue;
     }
+    await tx
+      .update(alertEmails)
+      .set({
+        payload: {
+          ...rest,
+          items: kept,
+          total: total - (items.length - kept.length)
+        }
+      })
+      .where(eq(alertEmails.id, id));
   }
 }
 
@@ -253,6 +280,7 @@ export async function purgeEnvironmentIssues(
     eq(issues.environment, target.environment)
   );
   await db.transaction(async (tx) => {
+    await lockEmails(tx, target.project);
     // The order ingest locks them in, so neither deadlocks the other.
     await tx
       .select({ id: issues.id })
@@ -270,15 +298,22 @@ export async function purgeEnvironmentIssues(
         firstSeen: sql`coalesce((SELECT min(${issueRuns.dateCreated}) FROM ${issueRuns} WHERE ${issueRuns.issue} = ${issues.id}), ${issues.lastSeen})`
       })
       .where(and(inEnvironment, lte(issues.firstSeen, target.cutoff)));
-    // Emails keep the labels they quoted.
-    await tx
-      .delete(alertEmails)
-      .where(
-        and(
-          eq(alertEmails.project, target.project),
-          lte(alertEmails.dateCreated, target.cutoff),
-          sql`${alertEmails.payload}->'items' @> ${JSON.stringify([{ environment: target.environment }])}::jsonb`
-        )
-      );
+    // Whenever they were queued: that can be after the cutoff. An issue still
+    // here was last seen since, so its label is from then.
+    const left = new Map(
+      (
+        await tx
+          .select({ id: issues.id, label: issues.label })
+          .from(issues)
+          .where(inEnvironment)
+      ).map((i) => [i.id, i.label])
+    );
+    await eraseFromEmails(
+      tx,
+      target.project,
+      sql`item->>'environment' = ${target.environment}`,
+      ({ issueId, environment, label }) =>
+        environment === target.environment ? (left.get(issueId) ?? null) : label
+    );
   });
 }

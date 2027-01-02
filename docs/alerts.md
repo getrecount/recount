@@ -56,8 +56,8 @@ environments and workflows, who to email, and how often:
   resolved, or after 7 days without a run.
 - **Whenever a run is affected**: for when each run needs someone to act on it.
 
-Rules for some environments still cover rejected traces, whose environment isn't
-known. A project starts with no rules, and a new rule doesn't send what happened
+Rules for some environments leave out traces sent without one, but still cover
+rejected traces, whose environment isn't known. A project starts with no rules, and a new rule doesn't send what happened
 before it.
 
 ## Sending
@@ -78,6 +78,8 @@ emails are kept for 30 days. Both quote labels, which can hold what a trace said
   also go from alert emails, queued or sent. If an issue carries on and the label came
   from the deleted trace, the issue and its emails take the label of its latest
   remaining run, or the alert's `key` if none is kept.
-- **Purging an environment** deletes its issues and the emails about them.
+- **Purging an environment** does the same for all its traces received by then. Issues
+  seen since carry on, with the label of a run since. An email's other environments
+  are left alone.
 
 Emails already delivered can't be recalled.

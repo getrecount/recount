@@ -56,40 +56,46 @@ async function issue(
   return id;
 }
 
-const email = (environment: string, dateCreated: Date) =>
+const emailed = async () =>
+  (await db.select().from(alertEmails)).map((e) => {
+    const { items, total } = e.payload as {
+      items: { label: string }[];
+      total: number;
+    };
+    return { labels: items.map((i) => i.label), total };
+  });
+const emailAbout = (
+  items: { issueId: string; label: string; environment: string }[],
+  dateCreated: Date
+) =>
   db.insert(alertEmails).values({
     project,
     user,
     email: 'ada@example.com',
-    payload: { items: [{ label: 'Secret', environment }] },
+    payload: { items, total: items.length },
     dateCreated
   });
+const purgeStaging = () =>
+  purgeEnvironmentIssues(
+    db as unknown as Parameters<typeof purgeEnvironmentIssues>[0],
+    { project, environment: 'staging', cutoff: ago(2) }
+  );
 
 test('purging an environment removes its issues, keeping what came since', async () => {
   await issue('Old', [ago(3)]);
   const both = await issue('Both', [ago(3), ago(1)]);
   await issue('Elsewhere', [ago(3)], { environment: 'production' });
-  await email('staging', ago(3));
-  await email('production', ago(3));
   // As the purge has by then.
   await db.delete(issueRuns).where(eq(issueRuns.issue, both)).returning();
   await db.insert(issueRuns).values({ issue: both, dateCreated: ago(1) });
 
-  await purgeEnvironmentIssues(
-    db as unknown as Parameters<typeof purgeEnvironmentIssues>[0],
-    { project, environment: 'staging', cutoff: ago(2) }
-  );
+  await purgeStaging();
 
   const left = await db.select().from(issues);
   expect(left.map((i) => i.label).sort()).toEqual(['Both', 'Elsewhere']);
   const kept = left.find((i) => i.label === 'Both')!;
   expect(kept.runCount).toBe(1);
   expect(kept.firstSeen.getTime()).toBeGreaterThan(ago(2).getTime());
-  expect(
-    (await db.select().from(alertEmails)).map(
-      (e) => (e.payload as { items: { environment: string }[] }).items[0]
-    )
-  ).toMatchObject([{ environment: 'production' }]);
 });
 
 test('drops issues, emails and rejected runs once they’re old', async () => {
@@ -98,11 +104,46 @@ test('drops issues, emails and rejected runs once they’re old', async () => {
     environment: null,
     traces: false
   });
-  await email('staging', ago(40));
-  await email('staging', ago(1));
+  const item = { issueId: rejected, label: 'Rejected', environment: 'staging' };
+  await emailAbout([item], ago(40));
+  await emailAbout([item], ago(1));
 
   expect(await purgeOldIssues(db)).toBe(1);
   expect((await db.select().from(issues)).map((i) => i.id)).toEqual([rejected]);
   expect(await db.select().from(issueRuns)).toHaveLength(1);
   expect(await db.select().from(alertEmails)).toHaveLength(1);
+});
+
+test('purging an environment erases it from emails queued after the cutoff', async () => {
+  const old = await issue('Ada is late', [ago(3)]);
+  await emailAbout(
+    [{ issueId: old, label: 'Ada is late', environment: 'staging' }],
+    ago(1)
+  );
+  await purgeStaging();
+  expect(await emailed()).toEqual([]);
+});
+
+test('purging an environment keeps the rest of an email', async () => {
+  const old = await issue('Ada is late', [ago(3)]);
+  const other = await issue('Live', [ago(3)], { environment: 'production' });
+  await emailAbout(
+    [
+      { issueId: old, label: 'Ada is late', environment: 'staging' },
+      { issueId: other, label: 'Live', environment: 'production' }
+    ],
+    ago(3)
+  );
+  await purgeStaging();
+  expect(await emailed()).toEqual([{ labels: ['Live'], total: 1 }]);
+});
+
+test('purging an environment relabels emails about issues also seen since', async () => {
+  const both = await issue('Bob is late', [ago(3), ago(1)]);
+  await emailAbout(
+    [{ issueId: both, label: 'Ada is late', environment: 'staging' }],
+    ago(3)
+  );
+  await purgeStaging();
+  expect(await emailed()).toEqual([{ labels: ['Bob is late'], total: 1 }]);
 });
