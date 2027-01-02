@@ -4,6 +4,8 @@ Changes to Recount: the API, dashboard, database and report generator. The forma
 
 ## Unreleased
 
+## 1.1.0 - 2027-01-02
+
 ### Added
 
 - Issues: errors and warnings from traces are grouped on a project's new Issues page, where your team can resolve, mute or comment on them. Issues start from traces received after you upgrade. See [docs/alerts.md](docs/alerts.md).
